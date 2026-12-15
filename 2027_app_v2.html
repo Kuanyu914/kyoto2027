@@ -1135,10 +1135,71 @@
     </main>
 
     <!-- =========================================================
-         ⑦ FIXED BOTTOM iOS NAVIGATION BAR (4 TABS)
+         TAB 6 VIEW: 🎟️ 優惠券 (links + saved screenshots, offline)
+         ========================================================= -->
+    <main id="view-coupons" class="hidden px-3.5 pt-4 pb-content-safe space-y-4 animate-fade-in">
+      <div class="flex items-center justify-between px-0.5">
+        <div>
+          <p class="text-[11px] tracking-[0.18em] gold-text uppercase">Coupons</p>
+          <h2 class="font-serif-jp text-[21px] font-bold tracking-wide mt-0.5">優惠券</h2>
+        </div>
+        <span id="couponCountText" class="font-serif-jp text-[13px] font-bold gold-text tabular-nums"></span>
+      </div>
+
+      <div class="plaque-card rounded-[22px] p-4 space-y-2">
+        <p class="font-serif-jp text-[13.5px] font-bold">結帳前先出示，事後不能補</p>
+        <ul class="text-[12px] text-[var(--text-secondary)] leading-relaxed space-y-1 list-disc pl-4">
+          <li>2026/11/1 起日本免稅改成<b class="gold-text">退稅制</b>：店裡先付含稅價，出境時在關西機場海關確認後才退稅。護照一定要帶（或 Visit Japan Web 免稅 QR）。</li>
+          <li>同一天同一家店未稅滿 ¥5,000 才能退稅；有些百貨會收退稅手續費。</li>
+          <li><span class="gold-text font-semibold">🔗 現開</span>：要連網打開官方頁給店員掃，不收截圖。<span class="gold-text font-semibold">📷 可存圖</span>：按「存截圖」放進 app，沒網路也能出示。</li>
+          <li>折扣和期限都會變，出發前一週再點一次官方頁確認。標「推測」的是官方沒寫清楚、我推的。</li>
+        </ul>
+      </div>
+
+      <div id="couponContainer" class="space-y-3">
+        <!-- Rendered dynamically -->
+      </div>
+
+      <form id="couponForm" onsubmit="addCustomCoupon(event)" class="lacquer-card rounded-[22px] p-3.5 space-y-2.5">
+        <p class="font-serif-jp text-[13.5px] font-bold">➕ 自己加一張優惠券</p>
+        <input
+          id="couponNameInput"
+          type="text"
+          required
+          maxlength="40"
+          placeholder="店名（必填，例：大國藥妝 新京極店）"
+          class="w-full bg-black/30 border border-[var(--border-subtle)] rounded-xl px-3 py-2.5 text-[13.5px] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] outline-none focus:border-[var(--accent)]"
+        />
+        <input
+          id="couponDealInput"
+          type="text"
+          maxlength="80"
+          placeholder="優惠內容（例：滿 ¥10,000 折 5%）"
+          class="w-full bg-black/30 border border-[var(--border-subtle)] rounded-xl px-3 py-2.5 text-[13.5px] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] outline-none focus:border-[var(--accent)]"
+        />
+        <input
+          id="couponUrlInput"
+          type="url"
+          inputmode="url"
+          maxlength="500"
+          placeholder="優惠券網址（可留空，之後可存截圖）"
+          class="w-full bg-black/30 border border-[var(--border-subtle)] rounded-xl px-3 py-2.5 text-[13.5px] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] outline-none focus:border-[var(--accent)]"
+        />
+        <button
+          type="submit"
+          class="touch-target w-full accent-bg text-white font-semibold text-[13.5px] rounded-xl shadow-md active:scale-95 transition-transform"
+        >
+          新增優惠券
+        </button>
+      </form>
+      <input id="couponFileInput" type="file" accept="image/*" class="hidden" onchange="onCouponFileChosen(event)" />
+    </main>
+
+    <!-- =========================================================
+         ⑦ FIXED BOTTOM iOS NAVIGATION BAR (6 TABS)
          ========================================================= -->
     <nav id="bottomTabNav" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[460px] z-40 ios-glass border-t border-[var(--border-card)] pt-1.5 pb-safe-nav px-2.5">
-      <div class="grid grid-cols-5 gap-1">
+      <div class="grid grid-cols-6 gap-0.5">
         <button
           id="tabBtn-itinerary"
           type="button"
@@ -1189,8 +1250,30 @@
           <span class="text-[19px] leading-none mb-1">🏮</span>
           <span class="text-[10.5px] font-semibold tracking-wide">想去的店</span>
         </button>
+
+        <button
+          id="tabBtn-coupons"
+          type="button"
+          onclick="setTab('coupons')"
+          class="touch-target flex flex-col items-center justify-center py-1 rounded-xl transition-colors text-[var(--text-muted)]"
+        >
+          <span class="text-[19px] leading-none mb-1">🎟️</span>
+          <span class="text-[10.5px] font-semibold tracking-wide">優惠券</span>
+        </button>
       </div>
     </nav>
+
+    <!-- Coupon full-screen viewer: white background so the cashier can scan it -->
+    <div id="couponViewer" class="hidden fixed inset-0 z-[60] bg-white flex flex-col" onclick="closeCouponViewer()">
+      <div class="flex items-center justify-between px-4 pt-[max(14px,env(safe-area-inset-top))] pb-2 text-black">
+        <span id="couponViewerTitle" class="font-bold text-[15px]"></span>
+        <button type="button" class="touch-target text-[13px] font-semibold px-3 rounded-xl bg-black/10">關閉</button>
+      </div>
+      <div class="flex-1 flex items-center justify-center p-3 overflow-auto">
+        <img id="couponViewerImg" alt="優惠券" class="max-w-full max-h-full object-contain" />
+      </div>
+      <p class="text-center text-[12px] text-black/60 pb-[max(14px,env(safe-area-inset-bottom))]">把螢幕亮度調到最高再給店員掃・點任意處關閉</p>
+    </div>
 
     <!-- =========================================================
          ⑤ CORE FEATURE A (1): iOS DARK ACTION SHEET FOR EACH STOP
@@ -3963,7 +4046,7 @@
        --------------------------------------------------------- */
     function setTab(tabName, scrollTop = true) {
       state.tab = tabName;
-      const mainViews = ["itinerary", "map", "info", "checklist", "wishlist"];
+      const mainViews = ["itinerary", "map", "info", "checklist", "wishlist", "coupons"];
 
       // Day selector + sunny/rainy toggle only matter for itinerary and map
       const dwRow = document.getElementById("dayWeatherRow");
@@ -3975,7 +4058,7 @@
         if (el) el.classList.toggle("hidden", v !== tabName);
       });
 
-      const allTabBtns = ["itinerary", "map", "info", "checklist", "wishlist"];
+      const allTabBtns = ["itinerary", "map", "info", "checklist", "wishlist", "coupons"];
       allTabBtns.forEach((b) => {
         const btn = document.getElementById(`tabBtn-${b}`);
         if (!btn) return;
@@ -4340,6 +4423,303 @@
     /* ---------------------------------------------------------
        14. SWIPE NAVIGATION, DISTANCE MATH & HELPERS
        --------------------------------------------------------- */
+    /* ---------------------------------------------------------
+       14b. COUPONS TAB
+       Built-in coupons are researched data (checked 2026/12/15).
+       mode: live  = must open the official page online (no screenshots)
+             image = screenshot is fine, can be saved into the app
+             app   = coupon lives in the store's own app
+             counter = get it at the store counter with your passport
+       Saved screenshots live in IndexedDB on this phone only.
+       --------------------------------------------------------- */
+    const COUPONS = [
+      {
+        id: "donki", emoji: "🐧", name: "唐吉訶德",
+        where: "D5 京都 AVANTI 店（最後採買）",
+        deal: "含稅滿 ¥11,000 折 5%、滿 ¥33,000 折 7%",
+        until: "官方說 2027 年可用，未寫截止日",
+        mode: "live",
+        url: "https://livejapan.com/public/operation/coupon/donki/en.html",
+        how: "結帳前打開官方頁點橫幅叫出條碼給店員掃。截圖、列印都不收。",
+        notes: "酒、菸、遊戲主機、Apple、單價 ¥100,000 以上不適用。唐吉訶德退稅不收手續費。",
+      },
+      {
+        id: "takashimaya", emoji: "🏬", name: "京都高島屋",
+        where: "D4 四條河原町",
+        deal: "未稅滿 ¥3,000 折 5%（Shopper's Card）",
+        until: "未寫期限",
+        mode: "counter",
+        url: "https://www.takashimaya.co.jp/store/special/shopperscard/index_en.html",
+        how: "先拿護照到館內免稅櫃台領 Shopper's Card，之後各櫃結帳出示。",
+        notes: "鐘錶、珠寶、精品品牌不適用。",
+        guess: "官方只排除 JR 名古屋店，京都店應該可用（推測）。旁邊 S.C. 專門店不適用。",
+      },
+      {
+        id: "isetan", emoji: "🚉", name: "JR 京都伊勢丹",
+        where: "D1／D5 京都站",
+        deal: "5% 折扣券",
+        until: "未寫期限",
+        mode: "app",
+        url: "https://www.mistore.jp/kyoto/foreign_customer.html",
+        how: "出發前下載「MITSUKOSHI ISETAN JAPAN」app 領券，結帳出示 app 畫面。免稅櫃台在 2F。",
+        notes: "退稅會收手續費。",
+        guess: "餐廳、食品、特價品大概不適用（照舊版 Guest Card 規則推測）。",
+      },
+      {
+        id: "daimaru", emoji: "🏯", name: "大丸京都店",
+        where: "D4 錦市場西口旁（四條高倉）",
+        deal: "含稅滿 ¥3,000 折 5%；含稅滿 ¥100,000 再送 ¥2,000 美食券",
+        until: "2027/08/31",
+        mode: "image",
+        url: "https://fun-japan.jp/tw/light-coupons/35",
+        how: "結帳前出示手機上的券，可能會看護照。每人每店每天限一次。",
+        notes: "食品、鐘錶、國際精品服飾、特價品不適用。辦完退稅手續後才出示無效。",
+        guess: "行程沒排大丸，但就在錦市場西端。截圖是否接受官方沒寫，建議兩種都備著（推測）。",
+      },
+      {
+        id: "matsukiyo", emoji: "💊", name: "松本清",
+        where: "D4 河原町／新京極",
+        deal: "未稅滿 ¥10,000 折 3%、¥30,000 折 5%、¥50,000 折 7%",
+        until: "2027/03/31",
+        mode: "image",
+        url: "https://fun-japan.jp/tw/light-coupons/27",
+        how: "結帳前出示手機畫面。",
+        notes: "專櫃化妝品、菸、雜誌、尿布、嬰兒食品不適用；outlet 店不適用。LINE 官方帳號偶爾有 10% 券，但只能在 LINE 裡出示。",
+        guess: "網友說截圖可用，官方沒寫（推測）。",
+      },
+      {
+        id: "sugi", emoji: "💊", name: "Sugi 杉藥局",
+        where: "D4 河原町一帶",
+        deal: "結帳滿 ¥10,000 起，最高折 8%（4%／6%／8%）",
+        until: "2027/02/28",
+        mode: "image",
+        url: "https://fun-japan.jp/tw/light-coupons/50",
+        how: "結帳前出示手機畫面。",
+        notes: "部分商品折扣較低或不適用；不能和其他活動併用。",
+        guess: "近畿店家適用，但京都哪幾家沒列；截圖是否接受沒寫（推測）。",
+      },
+      {
+        id: "sundrug", emoji: "💊", name: "SUNDRUG",
+        where: "河原町一帶（行程沒特別排）",
+        deal: "未稅滿 ¥10,000 折 3%、¥30,000 折 5%、¥50,000 折 7%",
+        until: "約 2027 年，各來源寫法不一",
+        mode: "image",
+        url: "https://livejapan.com/public/operation/coupon/sundrug/en.html",
+        how: "給店員掃條碼。",
+        notes: "",
+        guess: "網友說截圖可用（推測）。",
+      },
+      {
+        id: "cocokara", emoji: "💊", name: "Cocokara Fine",
+        where: "河原町一帶（行程沒特別排）",
+        deal: "最高折 7%",
+        until: "2027/03/31",
+        mode: "image",
+        url: "https://fun-japan.jp/tw/light-coupons/44",
+        how: "結帳前出示手機畫面。",
+        notes: "",
+        guess: "截圖是否接受沒寫（推測）。",
+      },
+      {
+        id: "tsuruha", emoji: "💊", name: "鶴羽藥妝 Tsuruha",
+        where: "行程沒特別排",
+        deal: "未稅滿 ¥10,000 折 3%、¥30,000 折 5%、¥50,000 折 7%",
+        until: "約 2027 年",
+        mode: "image",
+        url: "https://livejapan.com/public/operation/coupon/tsuruhadrug/en.html",
+        how: "給店員掃條碼。",
+        notes: "",
+        guess: "京都分店與截圖規則都沒確認（推測）。",
+      },
+      {
+        id: "bic", emoji: "📷", name: "Bic Camera",
+        where: "京都站西側 JR 京都站店（行程沒排，D1／D5 順路）",
+        deal: "家電 7%、藥妝日用品 5%、清酒 3%（折後滿 ¥5,000）",
+        until: "2027/04/30",
+        mode: "image",
+        url: "https://livejapan.com/public/operation/coupon/biccamera/en.html",
+        how: "官方說可以存條碼圖或截圖，結帳前給店員掃。",
+        notes: "Apple、遊戲主機與軟體、Panasonic、富士、DJI、部分手錶不適用；酒要分開結帳。",
+      },
+      {
+        id: "fujiidaimaru", emoji: "👜", name: "藤井大丸",
+        where: "D4 四條河原町",
+        deal: "沒找到外國旅客專用優惠券",
+        until: "",
+        mode: "counter",
+        url: "",
+        how: "到 1F 服務台問有沒有觀光客優惠（推測可能沒有）。",
+        notes: "藤井大丸和大丸是不同公司，大丸的券不能用。",
+      },
+    ];
+
+    const COUPON_MODE_LABEL = {
+      live: "🔗 現開",
+      image: "📷 可存圖",
+      app: "📱 用 app",
+      counter: "🛂 櫃台領",
+    };
+    const CUSTOM_COUPON_KEY = "kyoto2027_custom_coupons";
+    let couponImages = {};      // id -> object URL
+    let couponPickTarget = null;
+
+    function loadCustomCoupons() {
+      try {
+        const list = JSON.parse(localStorage.getItem(CUSTOM_COUPON_KEY) || "[]");
+        return Array.isArray(list) ? list : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveCustomCoupons(list) {
+      localStorage.setItem(CUSTOM_COUPON_KEY, JSON.stringify(list));
+    }
+
+    function allCoupons() {
+      const custom = loadCustomCoupons().map((c) => ({
+        id: c.id, emoji: "🎟️", name: c.name, deal: c.deal || "", url: c.url || "",
+        mode: "image", custom: true, where: "", until: "", how: "", notes: "",
+      }));
+      return COUPONS.concat(custom);
+    }
+
+    /* Tiny IndexedDB store for screenshots (too big for localStorage) */
+    function couponDb() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open("kyoto2027_coupons", 1);
+        req.onupgradeneeded = () => req.result.createObjectStore("images");
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function couponDbDo(mode, fn) {
+      const db = await couponDb();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction("images", mode);
+        const req = fn(tx.objectStore("images"));
+        tx.oncomplete = () => resolve(req && req.result);
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    async function loadCouponImages() {
+      try {
+        const db = await couponDb();
+        const tx = db.transaction("images", "readonly");
+        const store = tx.objectStore("images");
+        const keysReq = store.getAllKeys();
+        const valsReq = store.getAll();
+        await new Promise((res, rej) => { tx.oncomplete = res; tx.onerror = () => rej(tx.error); });
+        Object.values(couponImages).forEach((u) => URL.revokeObjectURL(u));
+        couponImages = {};
+        keysReq.result.forEach((k, i) => { couponImages[k] = URL.createObjectURL(valsReq.result[i]); });
+      } catch (e) {
+        console.warn("coupon images unavailable", e);
+      }
+      renderCoupons();
+    }
+
+    function renderCoupons() {
+      const box = document.getElementById("couponContainer");
+      if (!box) return;
+      const list = allCoupons();
+      const saved = list.filter((c) => couponImages[c.id]).length;
+      document.getElementById("couponCountText").textContent = `已存圖 ${saved} 張`;
+
+      box.innerHTML = list.map((c) => {
+        const id = escapeHtml(escapeJs(c.id));
+        const img = couponImages[c.id];
+        const canSave = c.mode === "image";
+        return `
+          <div class="lacquer-card rounded-[22px] p-4 space-y-2">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <p class="font-serif-jp text-[15px] font-bold leading-snug">${escapeHtml(c.emoji)} ${escapeHtml(c.name)}</p>
+                ${c.where ? `<p class="text-[11.5px] text-[var(--text-muted)] mt-0.5">📍 ${escapeHtml(c.where)}</p>` : ""}
+              </div>
+              <span class="shrink-0 text-[11px] font-semibold px-2 py-1 rounded-lg bg-black/30 border border-[var(--border-subtle)] gold-text">${COUPON_MODE_LABEL[c.mode] || ""}</span>
+            </div>
+            ${c.deal ? `<p class="text-[13.5px] font-semibold text-[var(--text-primary)] leading-snug">${escapeHtml(c.deal)}</p>` : ""}
+            ${c.until ? `<p class="text-[11.5px] text-[var(--text-secondary)]">⏳ 期限：${escapeHtml(c.until)}</p>` : ""}
+            ${c.how ? `<p class="text-[12px] text-[var(--text-secondary)] leading-relaxed">👉 ${escapeHtml(c.how)}</p>` : ""}
+            ${c.notes ? `<p class="text-[11.5px] text-[var(--text-muted)] leading-relaxed">${escapeHtml(c.notes)}</p>` : ""}
+            ${c.guess ? `<p class="text-[11.5px] text-[var(--warn-text)] leading-relaxed">⚠️ ${escapeHtml(c.guess)}</p>` : ""}
+            ${img ? `<button type="button" onclick="openCouponViewer('${id}')" class="block w-full rounded-xl overflow-hidden bg-white active:scale-[0.98] transition-transform"><img src="${img}" alt="${escapeHtml(c.name)} 優惠券" class="w-full max-h-56 object-contain" /></button>` : ""}
+            <div class="flex flex-wrap gap-2 pt-1">
+              ${c.url ? `<a href="${escapeHtml(c.url)}" target="_blank" rel="noopener" class="touch-target flex-1 min-w-[120px] flex items-center justify-center text-[12.5px] font-semibold px-3 rounded-xl accent-bg text-white active:scale-95 transition-transform">打開官方券</a>` : ""}
+              ${canSave ? `<button type="button" onclick="pickCouponImage('${id}')" class="touch-target flex-1 min-w-[120px] text-[12.5px] font-semibold px-3 rounded-xl lacquer-card active:scale-95 transition-transform">${img ? "換截圖" : "存截圖"}</button>` : ""}
+              ${img ? `<button type="button" onclick="deleteCouponImage('${id}')" class="touch-target text-[12px] px-3 rounded-xl lacquer-card text-[var(--text-muted)] active:scale-95 transition-transform">刪圖</button>` : ""}
+              ${c.custom ? `<button type="button" onclick="deleteCustomCoupon('${id}')" class="touch-target text-[12px] px-3 rounded-xl lacquer-card text-[var(--text-muted)] active:scale-95 transition-transform">刪除</button>` : ""}
+            </div>
+          </div>`;
+      }).join("");
+    }
+
+    function pickCouponImage(id) {
+      couponPickTarget = id;
+      const input = document.getElementById("couponFileInput");
+      input.value = "";
+      input.click();
+    }
+
+    async function onCouponFileChosen(event) {
+      const file = event.target.files && event.target.files[0];
+      const id = couponPickTarget;
+      if (!file || !id) return;
+      try {
+        await couponDbDo("readwrite", (s) => s.put(file, id));
+        showToast("已存進 app，沒網路也能出示");
+        loadCouponImages();
+      } catch (e) {
+        showToast("存圖失敗，手機空間可能不足");
+      }
+    }
+
+    async function deleteCouponImage(id) {
+      if (!confirm("刪除這張截圖？")) return;
+      await couponDbDo("readwrite", (s) => s.delete(id));
+      loadCouponImages();
+    }
+
+    function addCustomCoupon(event) {
+      event.preventDefault();
+      const name = document.getElementById("couponNameInput").value.trim();
+      if (!name) return;
+      const url = document.getElementById("couponUrlInput").value.trim();
+      const list = loadCustomCoupons();
+      list.push({
+        id: "custom_" + Date.now(),
+        name,
+        deal: document.getElementById("couponDealInput").value.trim(),
+        url: /^https?:\/\//i.test(url) ? url : "",
+      });
+      saveCustomCoupons(list);
+      document.getElementById("couponForm").reset();
+      renderCoupons();
+      showToast("已新增，可以按「存截圖」");
+    }
+
+    async function deleteCustomCoupon(id) {
+      if (!confirm("刪除這張自己加的優惠券？")) return;
+      saveCustomCoupons(loadCustomCoupons().filter((c) => c.id !== id));
+      try { await couponDbDo("readwrite", (s) => s.delete(id)); } catch (e) {}
+      loadCouponImages();
+    }
+
+    function openCouponViewer(id) {
+      const c = allCoupons().find((x) => x.id === id);
+      if (!c || !couponImages[id]) return;
+      document.getElementById("couponViewerTitle").textContent = c.name;
+      document.getElementById("couponViewerImg").src = couponImages[id];
+      openModal("couponViewer");
+    }
+
+    function closeCouponViewer() {
+      closeModal("couponViewer");
+    }
+
     function initSwipeNavigation() {
       let startX = 0;
       let startY = 0;
@@ -4459,6 +4839,7 @@
       setInterval(() => { if (getTripDayToday() && state.tab === "itinerary") { renderDaySelector(); renderItinerary(); } }, 5 * 60 * 1000);
       renderChecklist();
       initWishlist();
+      loadCouponImages();
       updateCountdown();
       setInterval(updateCountdown, 1000);
       initSwipeNavigation();
