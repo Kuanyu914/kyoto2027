@@ -1,0 +1,2096 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-weather="sunny">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+
+  <!-- iOS Web App / PWA Meta Tags -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="京都自由行" />
+  <meta name="format-detection" content="telephone=no" />
+  <meta name="theme-color" id="themeColorMeta" content="#0D0E12" />
+
+  <title>2027 京都自由行｜和風深色行程手冊</title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Noto Serif TC (Japanese Editorial Display) & Noto Sans TC -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&family=Noto+Serif+TC:wght@500;600;700;900&display=swap" rel="stylesheet" />
+
+  <style>
+    /* =========================================================
+       1. JAPANESE DARK THEME TOKENS (SUNNY INK vs RAINY INDIGO)
+       ========================================================= */
+    :root {
+      /* ☀️ Sunny Mode: 墨黑 × 朱紅 × 金箔 (Wabi-Sabi Ink & Lacquer) */
+      --bg-outer: #06070A;
+      --bg-page: #0D0E12;
+      --bg-card: #171920;
+      --bg-card-elevated: #1E212B;
+      --bg-glass: rgba(13, 14, 18, 0.84);
+      --bg-subtle: rgba(255, 255, 255, 0.045);
+      --bg-segment: #15171F;
+      --bg-segment-pill: #252834;
+      --text-primary: #F2EFE9;       /* 宣紙暖白 */
+      --text-secondary: #B4B0A8;     /* 柔銀灰 */
+      --text-muted: #7C7D87;         /* 墨灰 */
+      --accent: #D94B38;             /* 京都鳥居朱紅 */
+      --accent-glow: rgba(217, 75, 56, 0.28);
+      --accent-soft: rgba(217, 75, 56, 0.14);
+      --accent-border: rgba(217, 75, 56, 0.36);
+      --gold: #D4AF6A;               /* 金箔暖金 */
+      --gold-soft: rgba(212, 175, 106, 0.14);
+      --border-card: rgba(212, 175, 106, 0.18);
+      --border-subtle: rgba(212, 175, 106, 0.11);
+      --highlight-bg: rgba(212, 175, 106, 0.1);
+      --highlight-border: rgba(212, 175, 106, 0.3);
+      --highlight-text: #E9CF98;
+      --timeline-line: rgba(212, 175, 106, 0.28);
+      --plaque-bg: linear-gradient(145deg, #1B1819 0%, #14161D 52%, #1D1516 100%);
+      --shadow-card: 0 10px 28px -10px rgba(0, 0, 0, 0.65);
+
+      /* Traditional Seigaiha (青海波) subtle gold watermark */
+      --pattern-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='32' viewBox='0 0 64 32'%3E%3Cg fill='none' stroke='%23D4AF6A' stroke-opacity='0.055' stroke-width='0.9'%3E%3Ccircle cx='32' cy='32' r='28'/%3E%3Ccircle cx='32' cy='32' r='21'/%3E%3Ccircle cx='32' cy='32' r='14'/%3E%3Ccircle cx='32' cy='32' r='7'/%3E%3Ccircle cx='0' cy='16' r='28'/%3E%3Ccircle cx='0' cy='16' r='21'/%3E%3Ccircle cx='0' cy='16' r='14'/%3E%3Ccircle cx='0' cy='16' r='7'/%3E%3Ccircle cx='64' cy='16' r='28'/%3E%3Ccircle cx='64' cy='16' r='21'/%3E%3Ccircle cx='64' cy='16' r='14'/%3E%3Ccircle cx='64' cy='16' r='7'/%3E%3C/g%3E%3C/svg%3E");
+      --pattern-size: 64px 32px;
+    }
+
+    html[data-weather="rainy"] {
+      /* 🌧️ Rainy Mode: 紺青藍染 × 霧青 × 銀雨 (Aizome Indigo & Silver Rain) */
+      --bg-outer: #050911;
+      --bg-page: #0B111C;
+      --bg-card: #131C2B;
+      --bg-card-elevated: #1A263A;
+      --bg-glass: rgba(11, 17, 28, 0.86);
+      --bg-subtle: rgba(184, 212, 227, 0.06);
+      --bg-segment: #0F1725;
+      --bg-segment-pill: #1C2B42;
+      --text-primary: #EDF3F8;
+      --text-secondary: #A9BDD0;
+      --text-muted: #6C8299;
+      --accent: #63B3C8;             /* 和風淺蔥藍／霧青 */
+      --accent-glow: rgba(99, 179, 200, 0.3);
+      --accent-soft: rgba(99, 179, 200, 0.14);
+      --accent-border: rgba(99, 179, 200, 0.36);
+      --gold: #B8D4E3;               /* 月銀色 */
+      --gold-soft: rgba(184, 212, 227, 0.12);
+      --border-card: rgba(122, 178, 196, 0.22);
+      --border-subtle: rgba(122, 178, 196, 0.13);
+      --highlight-bg: rgba(99, 179, 200, 0.12);
+      --highlight-border: rgba(122, 178, 196, 0.32);
+      --highlight-text: #CAE8F2;
+      --timeline-line: rgba(122, 178, 196, 0.3);
+      --plaque-bg: linear-gradient(145deg, #101B2D 0%, #132136 52%, #0E1929 100%);
+      --shadow-card: 0 10px 28px -10px rgba(2, 8, 18, 0.72);
+
+      /* Subtle Japanese Rain Streaks (雨絲微紋理) */
+      --pattern-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='72' viewBox='0 0 56 72'%3E%3Cg stroke='%23B8D4E3' stroke-opacity='0.075' stroke-width='0.9' stroke-linecap='round'%3E%3Cline x1='12' y1='4' x2='8' y2='24'/%3E%3Cline x1='38' y1='14' x2='34' y2='38'/%3E%3Cline x1='24' y1='42' x2='20' y2='64'/%3E%3Cline x1='50' y1='46' x2='47' y2='62'/%3E%3C/g%3E%3C/svg%3E");
+      --pattern-size: 56px 72px;
+    }
+
+    /* =========================================================
+       2. BASE STYLES & TYPOGRAPHY
+       ========================================================= */
+    * {
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-outer);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang TC", "Noto Sans TC", sans-serif;
+      color: var(--text-primary);
+      -webkit-font-smoothing: antialiased;
+      overscroll-behavior-y: none;
+      color-scheme: dark;
+    }
+
+    @media (max-width: 520px) {
+      html, body {
+        background-color: var(--bg-page);
+      }
+    }
+
+    .font-serif-jp {
+      font-family: "Noto Serif TC", "Hiragino Mincho ProN", "Songti TC", serif;
+    }
+
+    .app-shell {
+      background-color: var(--bg-page);
+      background-image: var(--pattern-svg);
+      background-size: var(--pattern-size);
+      min-height: 100dvh;
+      transition: background-color 0.45s ease, color 0.35s ease;
+    }
+
+    /* =========================================================
+       3. JAPANESE LACQUER & iOS GLASS SURFACES
+       ========================================================= */
+    .ios-glass {
+      background-color: var(--bg-glass);
+      backdrop-filter: blur(20px) saturate(160%);
+      -webkit-backdrop-filter: blur(20px) saturate(160%);
+      transition: background-color 0.4s ease, border-color 0.4s ease;
+    }
+
+    .lacquer-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-card);
+      box-shadow: var(--shadow-card);
+      transition: background-color 0.4s ease, border-color 0.4s ease, box-shadow 0.4s ease;
+    }
+
+    .plaque-card {
+      background: var(--plaque-bg);
+      border: 1px solid var(--border-card);
+      box-shadow: 0 14px 34px -12px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      transition: background 0.45s ease, border-color 0.4s ease;
+    }
+
+    .accent-bg {
+      background-color: var(--accent);
+      transition: background-color 0.35s ease;
+    }
+
+    .accent-text {
+      color: var(--accent);
+      transition: color 0.35s ease;
+    }
+
+    .gold-text {
+      color: var(--gold);
+      transition: color 0.35s ease;
+    }
+
+    .accent-soft-bg {
+      background-color: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      transition: background-color 0.35s ease, border-color 0.35s ease;
+    }
+
+    .gold-divider {
+      height: 1px;
+      background: linear-gradient(90deg, transparent 0%, var(--border-card) 20%, var(--gold) 50%, var(--border-card) 80%, transparent 100%);
+      opacity: 0.48;
+      transition: background 0.4s ease;
+    }
+
+    /* Japanese Hanko Seal (落款印「京」) */
+    .hanko-seal {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      border: 1.5px solid #D94B38;
+      background: rgba(217, 75, 56, 0.16);
+      color: #F06553;
+      font-family: "Noto Serif TC", serif;
+      font-weight: 900;
+      font-size: 14px;
+      line-height: 1;
+      letter-spacing: 0;
+      box-shadow: inset 0 0 0 1px rgba(217, 75, 56, 0.25), 0 0 12px rgba(217, 75, 56, 0.18);
+      transform: rotate(-3deg);
+      flex-shrink: 0;
+    }
+
+    /* =========================================================
+       4. iOS SAFE AREAS & INTERACTIVE CONTROLS
+       ========================================================= */
+    .pt-safe {
+      padding-top: max(10px, env(safe-area-inset-top));
+    }
+
+    .pb-safe-nav {
+      padding-bottom: max(10px, env(safe-area-inset-bottom));
+    }
+
+    .pb-content-safe {
+      padding-bottom: calc(96px + env(safe-area-inset-bottom));
+    }
+
+    .segment-container {
+      background-color: var(--bg-segment);
+      border: 1px solid var(--border-card);
+      transition: background-color 0.4s ease, border-color 0.4s ease;
+    }
+
+    .segment-pill {
+      background-color: var(--bg-segment-pill);
+      border: 1px solid var(--accent-border);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.38), 0 0 12px var(--accent-glow);
+      transition: transform 0.3s cubic-bezier(0.32, 0.72, 0, 1), background-color 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
+    }
+
+    /* Touch Targets 44px+ */
+    .touch-target {
+      min-height: 44px;
+    }
+
+    /* Animations */
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(7px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .animate-fade-in {
+      animation: fadeSlideUp 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes rainFall {
+      0% { transform: translateY(-8px); opacity: 0; }
+      35% { opacity: 0.55; }
+      100% { transform: translateY(18px); opacity: 0; }
+    }
+
+    .rain-drop {
+      animation: rainFall 1.9s linear infinite;
+    }
+
+    /* Modal Backdrop */
+    .modal-backdrop {
+      background-color: rgba(4, 6, 12, 0.76);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+
+    /* Dark Checkbox */
+    .ios-check:checked + label .check-box {
+      background-color: var(--accent);
+      border-color: var(--accent);
+      box-shadow: 0 0 10px var(--accent-glow);
+    }
+    .ios-check:checked + label .check-text {
+      text-decoration: line-through;
+      color: var(--text-muted);
+    }
+
+    /* Custom Scrollbar Hiding */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body>
+  <!-- Mobile App Shell (Full bleed on iPhone, framed dark phone shell on Desktop) -->
+  <div id="app" class="app-shell relative mx-auto w-full max-w-[460px] sm:border-x sm:border-[var(--border-subtle)] sm:shadow-2xl overflow-x-clip">
+
+    <!-- =========================================================
+         1. TOP STICKY BAR: 晴天 / 雨天 行程切換 Bar (Always #1 at Top)
+         ========================================================= -->
+    <header id="topWeatherBar" class="sticky top-0 z-40 ios-glass border-b border-[var(--border-card)] pt-safe pb-2.5 px-3.5">
+      <div class="flex items-center gap-2">
+        <!-- Japanese Red Seal 「京」 -->
+        <div class="hanko-seal select-none" aria-hidden="true" title="京都自由行">京</div>
+
+        <!-- Dark Wabi-Sabi iOS Segmented Control for Sunny / Rainy -->
+        <div class="segment-container relative flex-1 grid grid-cols-2 p-1 rounded-2xl select-none" role="tablist" aria-label="晴天與雨天行程切換">
+          <!-- Sliding Active Pill -->
+          <div id="weatherPill" class="segment-pill absolute top-1 bottom-1 left-1 w-[calc(50%-4px)] rounded-xl pointer-events-none"></div>
+
+          <button
+            id="btnSunny"
+            type="button"
+            onclick="setWeather('sunny')"
+            class="relative z-10 flex items-center justify-center gap-1.5 min-h-[38px] text-[13.5px] font-semibold rounded-xl transition-colors duration-200"
+            aria-selected="true"
+          >
+            <span class="text-[15px] leading-none">☀️</span>
+            <span>晴天行程</span>
+          </button>
+
+          <button
+            id="btnRainy"
+            type="button"
+            onclick="setWeather('rainy')"
+            class="relative z-10 flex items-center justify-center gap-1.5 min-h-[38px] text-[13.5px] font-semibold rounded-xl transition-colors duration-200"
+            aria-selected="false"
+          >
+            <span class="text-[15px] leading-none">🌧️</span>
+            <span>雨天備案</span>
+          </button>
+        </div>
+
+        <!-- iOS Add to Home Screen Guide Button (44px tap target) -->
+        <button
+          type="button"
+          onclick="openModal('iosGuideModal')"
+          class="flex-shrink-0 w-11 h-11 rounded-2xl lacquer-card flex items-center justify-center gold-text active:scale-95 transition-transform"
+          title="加入 iPhone 主畫面教學"
+          aria-label="加入 iPhone 主畫面教學"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M12 4v12m0-12l-4 4m4-4l4 4" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- =========================================================
+         TAB 1 VIEW: ⛩️ 每日行程 (Countdown + 5-Day Bar + Timeline)
+         ========================================================= -->
+    <main id="view-itinerary" class="pb-content-safe">
+
+      <!-- =========================================================
+           2. COUNTDOWN SECTION: 黑漆金箔銘牌・即時出發倒數
+           ========================================================= -->
+      <section class="px-3.5 pt-3.5 pb-2">
+        <div class="plaque-card relative overflow-hidden rounded-[22px] p-4">
+          <!-- Subtle Corner Gold/Silver Frame Accents -->
+          <div class="pointer-events-none absolute top-2.5 right-3 opacity-[0.12] transition-opacity duration-500" id="heroDecorSunny">
+            <!-- Kyoto Torii Line Art -->
+            <svg width="92" height="92" viewBox="0 0 100 100" fill="none" stroke="#D4AF6A" stroke-width="3">
+              <path d="M8 23 Q50 30 92 23" stroke-linecap="round" />
+              <line x1="14" y1="30" x2="86" y2="30" />
+              <line x1="18" y1="42" x2="82" y2="42" />
+              <line x1="30" y1="30" x2="27" y2="90" />
+              <line x1="70" y1="30" x2="73" y2="90" />
+              <line x1="50" y1="30" x2="50" y2="42" />
+            </svg>
+          </div>
+          <div class="pointer-events-none absolute right-4 top-2 opacity-0 transition-opacity duration-500 flex gap-3" id="heroDecorRainy">
+            <!-- Japanese Wagasa Umbrella & Rain Animation -->
+            <span class="rain-drop w-[1.5px] h-5 bg-[#B8D4E3] rounded-full" style="animation-delay: 0s;"></span>
+            <span class="rain-drop w-[1.5px] h-7 bg-[#63B3C8] rounded-full" style="animation-delay: 0.55s;"></span>
+            <span class="rain-drop w-[1.5px] h-4 bg-[#B8D4E3] rounded-full" style="animation-delay: 1.15s;"></span>
+            <span class="rain-drop w-[1.5px] h-6 bg-[#63B3C8] rounded-full" style="animation-delay: 0.3s;"></span>
+          </div>
+
+          <!-- Top Meta Row -->
+          <div class="relative z-10 flex items-start justify-between gap-2">
+            <div>
+              <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full accent-soft-bg text-[11px] font-medium tracking-wide">
+                <span id="weatherBadgeIcon">☀️</span>
+                <span id="weatherBadgeText" class="gold-text">晴天原定行程｜墨黑朱紅</span>
+              </div>
+              <h1 class="font-serif-jp mt-2 text-[20px] font-bold tracking-[0.04em] text-[var(--text-primary)] leading-snug">
+                京都・五天四夜紀行
+              </h1>
+              <p class="text-[11.5px] text-[var(--text-secondary)] tracking-wider mt-0.5">
+                2027.02.02 — 02.06 ・ 華航 CI152 / CI173
+              </p>
+            </div>
+            <div class="text-right shrink-0 pt-0.5">
+              <span class="inline-block text-[10px] tracking-widest px-2 py-0.5 rounded-md border border-[var(--border-card)] text-[var(--gold)] bg-black/25">
+                UTC+9
+              </span>
+            </div>
+          </div>
+
+          <!-- Fine Gold / Silver Hairline Divider -->
+          <div class="gold-divider my-3"></div>
+
+          <!-- Real-Time Countdown Strip -->
+          <div id="countdownBox" class="relative z-10 flex items-center justify-between gap-2">
+            <div class="flex items-baseline gap-1.5">
+              <span class="text-[11.5px] text-[var(--text-secondary)]">距啟程</span>
+              <span id="cdDays" class="font-serif-jp text-[32px] font-black leading-none tracking-tight gold-text tabular-nums">--</span>
+              <span class="font-serif-jp text-[13px] font-semibold text-[var(--text-primary)]">日</span>
+            </div>
+            <div class="flex items-center gap-1.5 text-center">
+              <div class="bg-black/30 border border-[var(--border-subtle)] rounded-xl px-2.5 py-1.5 min-w-[42px]">
+                <div id="cdHours" class="font-serif-jp text-[15px] font-bold leading-none text-[var(--text-primary)] tabular-nums">--</div>
+                <div class="text-[9.5px] text-[var(--text-muted)] mt-0.5">時</div>
+              </div>
+              <div class="bg-black/30 border border-[var(--border-subtle)] rounded-xl px-2.5 py-1.5 min-w-[42px]">
+                <div id="cdMins" class="font-serif-jp text-[15px] font-bold leading-none text-[var(--text-primary)] tabular-nums">--</div>
+                <div class="text-[9.5px] text-[var(--text-muted)] mt-0.5">分</div>
+              </div>
+              <div class="bg-black/30 border border-[var(--border-subtle)] rounded-xl px-2.5 py-1.5 min-w-[42px]">
+                <div id="cdSecs" class="font-serif-jp text-[15px] font-bold leading-none accent-text tabular-nums">--</div>
+                <div class="text-[9.5px] text-[var(--text-muted)] mt-0.5">秒</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Trip In-Progress / Completed Status -->
+          <div id="tripStatusBox" class="hidden relative z-10 py-1 text-center">
+            <p id="tripStatusText" class="font-serif-jp text-[15px] font-bold gold-text tracking-wider"></p>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           3. 5-DAY SELECTOR BAR: 可選 5 天行程切換 Bar (Sticky)
+           ========================================================= -->
+      <nav id="daySelectorBar" class="sticky top-[64px] z-30 ios-glass px-3 py-2 border-b border-[var(--border-card)]" aria-label="每日行程選擇">
+        <div id="dayTabsContainer" class="grid grid-cols-5 gap-1.5">
+          <!-- Rendered dynamically via JS -->
+        </div>
+      </nav>
+
+      <!-- =========================================================
+           4. MAIN ITINERARY CONTENT AREA (Supports Touch Swipe)
+           ========================================================= -->
+      <section id="itineraryContent" class="px-3.5 pt-3.5 space-y-3.5">
+        <!-- Rendered dynamically via JS -->
+      </section>
+    </main>
+
+    <!-- =========================================================
+         TAB 2 VIEW: ✈️ 航班與住宿資訊
+         ========================================================= -->
+    <main id="view-info" class="hidden px-3.5 pt-4 pb-content-safe space-y-4 animate-fade-in">
+      <div class="flex items-center justify-between px-0.5">
+        <div>
+          <p class="text-[11px] tracking-[0.18em] gold-text uppercase">Travel Logistics</p>
+          <h2 class="font-serif-jp text-[21px] font-bold tracking-wide mt-0.5">航班與住宿資訊</h2>
+        </div>
+        <div class="w-10 h-10 rounded-2xl lacquer-card flex items-center justify-center text-lg">✈️</div>
+      </div>
+
+      <!-- Flights Card -->
+      <div class="lacquer-card rounded-[22px] p-4 space-y-3.5">
+        <div class="flex items-center justify-between">
+          <span class="font-serif-jp text-[14px] font-bold gold-text flex items-center gap-1.5">
+            <span>🛫</span> 中華航空・往返航班
+          </span>
+          <a href="https://www.china-airlines.com/tw/zh" target="_blank" rel="noopener noreferrer"
+             class="text-[12px] font-medium accent-text underline underline-offset-4">
+            華航官網 ↗
+          </a>
+        </div>
+
+        <!-- Outbound CI152 -->
+        <div class="rounded-2xl bg-[var(--bg-subtle)] border border-[var(--border-subtle)] p-3.5">
+          <div class="flex items-center justify-between text-[11px] mb-2.5">
+            <span class="px-2 py-0.5 rounded-md bg-black/35 border border-[var(--border-subtle)] text-[var(--text-primary)] font-medium">
+              去程 ・ 02/02 (二)
+            </span>
+            <span class="font-serif-jp font-bold text-[13px] accent-text tracking-wider">CI152</span>
+          </div>
+          <div class="flex items-center justify-between">
+            <div>
+              <div class="font-serif-jp text-[22px] font-bold leading-none text-[var(--text-primary)]">09:40</div>
+              <div class="text-[12px] font-semibold mt-1.5 text-[var(--text-primary)]">桃園 TPE</div>
+              <div class="text-[10px] text-[var(--text-muted)]">台灣時間</div>
+            </div>
+            <div class="flex-1 flex flex-col items-center px-3">
+              <span class="text-[10px] text-[var(--text-muted)] mb-1">直飛</span>
+              <div class="w-full h-[1px] bg-[var(--timeline-line)] relative flex items-center justify-center">
+                <span class="bg-[var(--bg-card)] px-1.5 text-xs gold-text">✈</span>
+              </div>
+              <span class="text-[10px] text-[var(--text-muted)] mt-1">約 2h 40m</span>
+            </div>
+            <div class="text-right">
+              <div class="font-serif-jp text-[22px] font-bold leading-none gold-text">13:20</div>
+              <div class="text-[12px] font-semibold mt-1.5 text-[var(--text-primary)]">關西 KIX</div>
+              <div class="text-[10px] text-[var(--text-muted)]">日本時間</div>
+            </div>
+          </div>
+          <div class="mt-3 pt-2.5 border-t border-white/5 text-[11.5px] text-[var(--text-secondary)]">
+            💡 建議 <span class="gold-text font-semibold">06:40–07:10</span> 抵達桃園機場辦理登機與托運。
+          </div>
+        </div>
+
+        <!-- Inbound CI173 -->
+        <div class="rounded-2xl bg-[var(--bg-subtle)] border border-[var(--border-subtle)] p-3.5">
+          <div class="flex items-center justify-between text-[11px] mb-2.5">
+            <span class="px-2 py-0.5 rounded-md bg-black/35 border border-[var(--border-subtle)] text-[var(--text-primary)] font-medium">
+              回程 ・ 02/06 (六)
+            </span>
+            <span class="font-serif-jp font-bold text-[13px] accent-text tracking-wider">CI173</span>
+          </div>
+          <div class="flex items-center justify-between">
+            <div>
+              <div class="font-serif-jp text-[20px] font-bold leading-none gold-text">約 19:05</div>
+              <div class="text-[12px] font-semibold mt-1.5 text-[var(--text-primary)]">關西 KIX</div>
+              <div class="text-[10px] text-[var(--text-muted)]">日本時間</div>
+            </div>
+            <div class="flex-1 flex flex-col items-center px-3">
+              <span class="text-[10px] text-[var(--text-muted)] mb-1">返台</span>
+              <div class="w-full h-[1px] bg-[var(--timeline-line)] relative flex items-center justify-center">
+                <span class="bg-[var(--bg-card)] px-1.5 text-xs gold-text">✈</span>
+              </div>
+              <span class="text-[10px] text-[var(--text-muted)] mt-1">依電子機票</span>
+            </div>
+            <div class="text-right">
+              <div class="font-serif-jp text-[18px] font-bold leading-none text-[var(--text-primary)]">依機票</div>
+              <div class="text-[12px] font-semibold mt-1.5 text-[var(--text-primary)]">桃園 TPE</div>
+              <div class="text-[10px] text-[var(--text-muted)]">台灣時間</div>
+            </div>
+          </div>
+          <div class="mt-3 pt-2.5 border-t border-white/5 text-[11.5px] text-[var(--text-secondary)]">
+            💡 目標 <span class="gold-text font-semibold">16:00 左右</span> 抵達關西機場，預留約 3 小時報到及出境。
+          </div>
+        </div>
+
+        <!-- Flight & HARUKA Quick Links -->
+        <div class="grid grid-cols-2 gap-2.5 pt-0.5">
+          <a href="https://www.google.com/maps/search/?api=1&query=Kansai+International+Airport+Japan" target="_blank" rel="noopener noreferrer"
+             class="touch-target flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl accent-soft-bg accent-text text-[12.5px] font-semibold active:scale-95 transition-transform">
+            <span>📍</span> 關西機場 Maps
+          </a>
+          <a href="https://www.westjr.co.jp/travel-information/en/tickets-passes/oneway/haruka/" target="_blank" rel="noopener noreferrer"
+             class="touch-target flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-[var(--bg-subtle)] border border-[var(--border-subtle)] text-[var(--text-primary)] text-[12.5px] font-semibold active:scale-95 transition-transform">
+            <span>🚄</span> JR HARUKA
+          </a>
+        </div>
+      </div>
+
+      <!-- Hotel 1: THE BLOSSOM KYOTO -->
+      <div class="lacquer-card rounded-[22px] p-4 space-y-3">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <span class="inline-block px-2.5 py-0.5 rounded-full accent-soft-bg gold-text text-[11px] font-semibold">
+              第 1–3 晚（連住 3 晚）
+            </span>
+            <h3 class="font-serif-jp text-[18px] font-bold mt-1.5 tracking-wide">THE BLOSSOM KYOTO</h3>
+            <p class="text-[12px] text-[var(--text-secondary)] mt-0.5">京都市下京區・地下鐵烏丸線五條站附近</p>
+          </div>
+          <span class="text-2xl opacity-90">🏯</span>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2 text-[12px]">
+          <div class="rounded-xl bg-[var(--bg-subtle)] border border-[var(--border-subtle)] p-2.5">
+            <div class="text-[10px] text-[var(--text-muted)]">入住日期</div>
+            <div class="font-semibold mt-0.5 text-[var(--text-primary)]">2027/02/02 (二)</div>
+          </div>
+          <div class="rounded-xl bg-[var(--bg-subtle)] border border-[var(--border-subtle)] p-2.5">
+            <div class="text-[10px] text-[var(--text-muted)]">退房時間</div>
+            <div class="font-semibold mt-0.5 gold-text">02/05 (五) 11:00</div>
+          </div>
+        </div>
+
+        <p class="text-[12.5px] leading-relaxed text-[var(--text-secondary)]">
+          🚇 <strong class="text-[var(--text-primary)]">交通方式：</strong>京都站搭地下鐵烏丸線 1 站至「五條站」，從 1 號出口步行；有大型行李可直接搭計程車。
+        </p>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <a href="https://www.google.com/maps/search/?api=1&query=THE+BLOSSOM+KYOTO+Japan" target="_blank" rel="noopener noreferrer"
+             class="touch-target flex items-center justify-center gap-1.5 py-2.5 rounded-xl accent-bg text-white text-[12.5px] font-semibold active:scale-95 transition-transform">
+            <span>📍</span> Google Maps
+          </a>
+          <a href="https://www.jrk-hotels.co.jp/Kyoto/" target="_blank" rel="noopener noreferrer"
+             class="touch-target flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-[var(--bg-subtle)] border border-[var(--border-subtle)] text-[var(--text-primary)] text-[12.5px] font-semibold active:scale-95 transition-transform">
+            <span>🌐</span> 飯店官網
+          </a>
+        </div>
+      </div>
+
+      <!-- Hotel 2: OMO5 京都三條 -->
+      <div class="lacquer-card rounded-[22px] p-4 space-y-3">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <span class="inline-block px-2.5 py-0.5 rounded-full accent-soft-bg gold-text text-[11px] font-semibold">
+              第 4 晚（1 晚）
+            </span>
+            <h3 class="font-serif-jp text-[18px] font-bold mt-1.5 tracking-wide">OMO5 京都三條 by 星野集團</h3>
+            <p class="text-[12px] text-[var(--text-secondary)] mt-0.5">河原町三條・京都市役所前站附近</p>
+          </div>
+          <span class="text-2xl opacity-90">🏮</span>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2 text-[12px]">
+          <div class="rounded-xl bg-[var(--bg-subtle)] border border-[var(--border-subtle)] p-2.5">
+            <div class="text-[10px] text-[var(--text-muted)]">入住日期</div>
+            <div class="font-semibold mt-0.5 text-[var(--text-primary)]">02/05 (五) 中午寄行李</div>
+          </div>
+          <div class="rounded-xl bg-[var(--bg-subtle)] border border-[var(--border-subtle)] p-2.5">
+            <div class="text-[10px] text-[var(--text-muted)]">建議退房</div>
+            <div class="font-semibold mt-0.5 gold-text">02/06 (六) 09:00–09:30</div>
+          </div>
+        </div>
+
+        <p class="text-[12.5px] leading-relaxed text-[var(--text-secondary)]">
+          🛍️ <strong class="text-[var(--text-primary)]">地理優勢：</strong>步行即可到達錦市場、寺町、新京極與河原町購物區；02/05 退房後搭計程車換飯店最省力。
+        </p>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <a href="https://www.google.com/maps/search/?api=1&query=OMO5+Kyoto+Sanjo+by+Hoshino+Resorts+Japan" target="_blank" rel="noopener noreferrer"
+             class="touch-target flex items-center justify-center gap-1.5 py-2.5 rounded-xl accent-bg text-white text-[12.5px] font-semibold active:scale-95 transition-transform">
+            <span>📍</span> Google Maps
+          </a>
+          <a href="https://hoshinoresorts.com/en/hotels/omo5kyotosanjo/" target="_blank" rel="noopener noreferrer"
+             class="touch-target flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-[var(--bg-subtle)] border border-[var(--border-subtle)] text-[var(--text-primary)] text-[12.5px] font-semibold active:scale-95 transition-transform">
+            <span>🌐</span> 飯店官網
+          </a>
+        </div>
+      </div>
+
+      <!-- Trip Core Principles -->
+      <div class="lacquer-card rounded-[22px] p-4">
+        <h3 class="font-serif-jp text-[14.5px] font-bold gold-text mb-2.5 flex items-center gap-1.5">
+          <span>📜</span> 行程核心原則
+        </h3>
+        <ul class="space-y-2 text-[12.5px] text-[var(--text-secondary)] leading-relaxed">
+          <li class="flex gap-2"><span class="accent-text font-bold">◆</span><span>第一天以抵達與安頓優先，不因班機延誤或下雨勉強走夜間山路。</span></li>
+          <li class="flex gap-2"><span class="accent-text font-bold">◆</span><span>清水寺與嵐山安排在不同天，保留充足步行與拍照時間。</span></li>
+          <li class="flex gap-2"><span class="accent-text font-bold">◆</span><span>嵐山不搭觀光小火車，屋形船及回程寺院皆視天候彈性調整。</span></li>
+          <li class="flex gap-2"><span class="accent-text font-bold">◆</span><span>2/5 集中逛錦市場與河原町；2/6 集中在京都站南側完成最後採買。</span></li>
+          <li class="flex gap-2"><span class="accent-text font-bold">◆</span><span>返程優先保障 HARUKA 與國際線報到時間，避免購物延誤。</span></li>
+        </ul>
+      </div>
+    </main>
+
+    <!-- =========================================================
+         TAB 3 VIEW: ✅ 出發前確認清單 (Interactive + localStorage)
+         ========================================================= -->
+    <main id="view-checklist" class="hidden px-3.5 pt-4 pb-content-safe space-y-4 animate-fade-in">
+      <div class="flex items-center justify-between px-0.5">
+        <div>
+          <p class="text-[11px] tracking-[0.18em] gold-text uppercase">Pre-Trip Checklist</p>
+          <h2 class="font-serif-jp text-[21px] font-bold tracking-wide mt-0.5">出發前確認清單</h2>
+        </div>
+        <button
+          type="button"
+          onclick="openModal('resetChecklistModal')"
+          class="min-h-[38px] text-[12px] font-medium text-[var(--text-secondary)] px-3 py-1.5 rounded-xl lacquer-card active:scale-95 transition-transform"
+        >
+          重設清單
+        </button>
+      </div>
+
+      <!-- Progress Plaque -->
+      <div class="plaque-card rounded-[22px] p-4">
+        <div class="flex items-center justify-between mb-2.5">
+          <span class="font-serif-jp text-[13.5px] font-bold text-[var(--text-primary)]">行前準備進度</span>
+          <span id="checklistProgressText" class="font-serif-jp text-[14px] font-bold gold-text tabular-nums">0 / 10 (0%)</span>
+        </div>
+        <div class="w-full h-2.5 rounded-full bg-black/40 border border-[var(--border-subtle)] overflow-hidden">
+          <div id="checklistProgressBar" class="h-full rounded-full accent-bg transition-all duration-300" style="width: 0%;"></div>
+        </div>
+        <p class="text-[11px] text-[var(--text-muted)] mt-2">勾選紀錄自動保存在你的 iPhone 瀏覽器本機空間</p>
+      </div>
+
+      <!-- Add Custom Item Form -->
+      <form onsubmit="addChecklistItem(event)" class="flex gap-2">
+        <input
+          id="newChecklistInput"
+          type="text"
+          placeholder="新增自訂事項（例：預約餐廳、確認門票）"
+          class="flex-1 lacquer-card rounded-2xl px-3.5 py-3 text-[13.5px] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] outline-none focus:border-[var(--accent)]"
+          maxlength="60"
+        />
+        <button
+          type="submit"
+          class="touch-target accent-bg text-white font-semibold text-[13.5px] px-4 rounded-2xl shadow-md active:scale-95 transition-transform shrink-0"
+        >
+          新增
+        </button>
+      </form>
+
+      <!-- Checklist Items Container -->
+      <div id="checklistContainer" class="lacquer-card rounded-[22px] divide-y divide-[var(--border-subtle)] overflow-hidden">
+        <!-- Rendered dynamically via JS -->
+      </div>
+    </main>
+
+    <!-- =========================================================
+         5. FIXED BOTTOM iOS DARK GLASS TAB BAR
+         ========================================================= -->
+    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[460px] z-40 ios-glass border-t border-[var(--border-card)] pt-1.5 pb-safe-nav px-4">
+      <div class="grid grid-cols-3 gap-1">
+        <button
+          id="tabBtn-itinerary"
+          type="button"
+          onclick="setTab('itinerary')"
+          class="touch-target flex flex-col items-center justify-center py-1 rounded-xl transition-colors"
+        >
+          <span class="text-[20px] leading-none mb-1">⛩️</span>
+          <span class="text-[11px] font-semibold tracking-wide">行程</span>
+        </button>
+
+        <button
+          id="tabBtn-info"
+          type="button"
+          onclick="setTab('info')"
+          class="touch-target flex flex-col items-center justify-center py-1 rounded-xl transition-colors"
+        >
+          <span class="text-[20px] leading-none mb-1">✈️</span>
+          <span class="text-[11px] font-semibold tracking-wide">航班住宿</span>
+        </button>
+
+        <button
+          id="tabBtn-checklist"
+          type="button"
+          onclick="setTab('checklist')"
+          class="touch-target relative flex flex-col items-center justify-center py-1 rounded-xl transition-colors"
+        >
+          <span class="text-[20px] leading-none mb-1">✅</span>
+          <span class="text-[11px] font-semibold tracking-wide">出發清單</span>
+          <span id="checklistBadge" class="hidden absolute top-1 right-6 min-w-[17px] h-[17px] px-1 rounded-full accent-bg text-white text-[10px] font-bold flex items-center justify-center shadow-sm"></span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- =========================================================
+         DARK JAPANESE MODALS (No alert / confirm)
+         ========================================================= -->
+    <!-- iOS Add to Home Screen Modal -->
+    <div id="iosGuideModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-end sm:items-center justify-center p-4" onclick="closeModalOnBackdrop(event, 'iosGuideModal')">
+      <div class="lacquer-card w-full max-w-[400px] rounded-[26px] p-5 space-y-4 animate-fade-in">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="hanko-seal !w-6 !h-6 !text-[12px]">京</span>
+            <h3 class="font-serif-jp text-[17px] font-bold text-[var(--text-primary)]">加入 iPhone 主畫面</h3>
+          </div>
+          <button type="button" onclick="closeModal('iosGuideModal')" class="w-9 h-9 rounded-full bg-white/10 text-[var(--text-secondary)] flex items-center justify-center text-sm active:scale-95">✕</button>
+        </div>
+        <div class="gold-divider"></div>
+        <p class="text-[13px] text-[var(--text-secondary)] leading-relaxed">
+          使用 iPhone <strong class="text-[var(--text-primary)]">Safari</strong> 開啟本頁面後，只需 3 步驟即可像原生 App 一樣全螢幕開啟查看行程：
+        </p>
+        <ol class="space-y-2.5 text-[13px] text-[var(--text-secondary)]">
+          <li class="flex items-start gap-2.5 bg-black/25 border border-[var(--border-subtle)] p-3 rounded-xl">
+            <span class="w-5 h-5 rounded-full accent-bg text-white text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5">1</span>
+            <span>點擊 Safari 底部工具列正中央的 <strong class="text-[var(--text-primary)]">「分享」</strong> 按鈕（方框加上向上箭頭 ⬆️）。</span>
+          </li>
+          <li class="flex items-start gap-2.5 bg-black/25 border border-[var(--border-subtle)] p-3 rounded-xl">
+            <span class="w-5 h-5 rounded-full accent-bg text-white text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5">2</span>
+            <span>向上滑動選單，找到並點選 <strong class="text-[var(--text-primary)]">「加入主畫面」</strong>（Add to Home Screen）。</span>
+          </li>
+          <li class="flex items-start gap-2.5 bg-black/25 border border-[var(--border-subtle)] p-3 rounded-xl">
+            <span class="w-5 h-5 rounded-full accent-bg text-white text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5">3</span>
+            <span>點擊右上角 <strong class="text-[var(--text-primary)]">「新增」</strong>，桌面即會出現「京都自由行」深色和風圖示。</span>
+          </li>
+        </ol>
+        <button type="button" onclick="closeModal('iosGuideModal')" class="touch-target w-full py-3 rounded-2xl accent-bg text-white font-semibold text-[14px] active:scale-[0.98] transition-transform">
+          我知道了
+        </button>
+      </div>
+    </div>
+
+    <!-- Reset Checklist Confirmation Modal -->
+    <div id="resetChecklistModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-5" onclick="closeModalOnBackdrop(event, 'resetChecklistModal')">
+      <div class="lacquer-card w-full max-w-[320px] rounded-[24px] p-5 text-center space-y-4 animate-fade-in">
+        <div class="text-3xl">🔄</div>
+        <div>
+          <h3 class="font-serif-jp text-[16px] font-bold text-[var(--text-primary)]">重設出發確認清單？</h3>
+          <p class="text-[12.5px] text-[var(--text-secondary)] mt-1.5 leading-relaxed">這將清除目前的勾選狀態並恢復為預設的 10 項確認清單。</p>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <button type="button" onclick="closeModal('resetChecklistModal')" class="touch-target py-2.5 rounded-xl bg-white/10 text-[var(--text-primary)] font-semibold text-[13.5px]">取消</button>
+          <button type="button" onclick="confirmResetChecklist()" class="touch-target py-2.5 rounded-xl bg-[#C83E32] text-white font-semibold text-[13.5px]">確定重設</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Floating Dark Glass Toast -->
+    <div id="toast" class="pointer-events-none fixed top-[74px] left-1/2 -translate-x-1/2 z-50 opacity-0 transition-opacity duration-200">
+      <div id="toastMsg" class="bg-[#1C1F2A]/95 border border-[var(--border-card)] text-[var(--text-primary)] text-[12.5px] font-medium px-4 py-2 rounded-full shadow-2xl whitespace-nowrap backdrop-blur-md"></div>
+    </div>
+
+  </div>
+
+  <!-- =========================================================
+       APPLICATION DATA & INTERACTIVE LOGIC
+       ========================================================= -->
+  <script>
+    /* ---------------------------------------------------------
+       1. COMPLETE 5-DAY ITINERARY DATA (SUNNY & RAINY)
+       --------------------------------------------------------- */
+    const ITINERARY_DATA = {
+      1: {
+        dayNum: 1,
+        shortLabel: "D1",
+        dateShort: "02/02",
+        weekday: "二",
+        shortTheme: "伏見稻荷",
+        dateFull: "2027/02/02（二）",
+        hotel: "THE BLOSSOM KYOTO",
+        sunny: {
+          title: "抵達京都・伏見稻荷大社",
+          route: "關西機場 → 京都站 → 飯店 → 伏見稻荷 → 晚餐 → 超市 → 飯店",
+          items: [
+            {
+              time: "06:40–07:10",
+              tz: "台灣時間",
+              title: "桃園機場報到・登機托運",
+              desc: "建議提前 2.5–3 小時抵達桃園機場，確認護照、Visit Japan Web 入境資料與行李重量。",
+              tag: "✈️ 報到"
+            },
+            {
+              time: "09:40 → 13:20",
+              tz: "台→日",
+              title: "華航 CI152 起飛 → 抵達關西機場",
+              desc: "09:40（台灣時間）桃園 TPE 起飛，13:20（日本時間 UTC+9）抵達關西國際機場 KIX。",
+              tag: "✈️ 航班",
+              mapQuery: "Kansai+International+Airport+Japan"
+            },
+            {
+              time: "13:20–14:40",
+              title: "入境審查、領行李、前往 JR 關西機場站",
+              desc: "視現場排隊狀況彈性預留時間，並兌換／領取 JR HARUKA 車票。",
+              tag: "🛂 入境",
+              mapQuery: "Kansai+Airport+Station+Japan"
+            },
+            {
+              time: "14:45–16:10",
+              title: "搭 JR HARUKA 直達京都站",
+              desc: "JR 特急 HARUKA 直達京都站，車程約 75–85 分鐘（估計時段，依實際時刻表為準）。",
+              tag: "🚄 HARUKA",
+              mapQuery: "Kyoto+Station+Japan"
+            },
+            {
+              time: "16:10–17:00",
+              title: "THE BLOSSOM KYOTO Check-in 放行李",
+              desc: "京都站搭地下鐵烏丸線 1 站至五條站（1 號出口步行）；有大件行李建議直接搭計程車。",
+              tag: "🏯 入住",
+              mapQuery: "THE+BLOSSOM+KYOTO+Japan"
+            },
+            {
+              time: "17:00–17:40",
+              title: "前往伏見稻荷大社",
+              desc: "搭地下鐵回京都站轉乘 JR 奈良線普通車至稻荷站（車程約 5 分鐘），或視情況搭計程車。",
+              tag: "🚃 交通",
+              mapQuery: "JR+Inari+Station+Kyoto+Japan"
+            },
+            {
+              time: "17:40–18:35",
+              title: "伏見稻荷大社・本殿與千本鳥居前段",
+              desc: "2 月傍晚天黑早，僅走照明良好的本殿及千本鳥居前段參拜拍照，不勉強登頂。",
+              tag: "⛩️ 景點",
+              mapQuery: "Fushimi+Inari+Taisha+Kyoto+Japan"
+            },
+            {
+              time: "18:35–20:10",
+              title: "返回京都站或五條周邊晚餐",
+              desc: "晚餐不綁定排隊名店，可於京都站 Porta 地下街或飯店附近輕鬆用餐。",
+              tag: "🍜 晚餐",
+              mapQuery: "Kyoto+Porta+Japan"
+            },
+            {
+              time: "20:10–21:00",
+              title: "飯店附近超市補貨・21:00 回飯店休息",
+              desc: "採買飲水、隔天早餐與零食點心，返回 THE BLOSSOM KYOTO 好好休息。",
+              tag: "🛒 補貨",
+              mapQuery: "Supermarket+near+THE+BLOSSOM+KYOTO+Japan"
+            }
+          ],
+          transport: [
+            "關西機場站 → 京都站：JR 特急 HARUKA 約 75–85 分鐘，另預留候車時間。",
+            "京都站 → 飯店：地下鐵烏丸線一站至五條站 1 號出口，或帶大行李直接搭計程車。",
+            "飯店 → 伏見稻荷：地下鐵回京都站轉 JR 奈良線至稻荷站（約 5 分鐘），或搭計程車。"
+          ],
+          notes: [
+            "2 月天黑早，伏見稻荷僅走照明良好的本殿及千本鳥居前段即可，不必登頂。",
+            "若班機／HARUKA 延誤、下雨或山路濕滑，請直接切換「雨天備案」，伏見稻荷移至 DAY 2 清晨。"
+          ]
+        },
+        rainy: {
+          title: "抵達京都・京都站全室內晚餐避雨",
+          route: "關西機場 → 京都站 → 計程車赴飯店 → 京都站 Porta／拉麵小路／伊勢丹 → 超市 → 飯店",
+          rainNote: "若遇班機或 HARUKA 延誤、下雨或山路濕滑，取消首日夜間伏見稻荷（改為 DAY 2 清晨備案），入住後搭地下鐵一站回京都站全室內享晚餐並逛街避雨。",
+          items: [
+            {
+              time: "06:40–16:10",
+              title: "華航 CI152 入境・JR HARUKA 直達京都站",
+              desc: "同原定流程入境並搭乘特急 HARUKA 抵達京都站（全程室內／有棚）。",
+              tag: "🚄 抵達",
+              mapQuery: "Kyoto+Station+Japan"
+            },
+            {
+              time: "16:10–17:00",
+              title: "計程車直達 THE BLOSSOM KYOTO Check-in",
+              desc: "雨天拉大型行李建議從京都站計程車招呼站直接搭車到飯店門口，辦理入住並稍作整理。",
+              tag: "🚕 避雨交通",
+              mapQuery: "THE+BLOSSOM+KYOTO+Japan"
+            },
+            {
+              time: "17:15–19:45",
+              title: "京都站 Porta 地下街・拉麵小路／伊勢丹晚餐",
+              desc: "搭地下鐵烏丸線一站直達京都站，全程室內連通免撐傘！可品嚐京都拉麵小路、Porta 美食或逛伊勢丹百貨。",
+              tag: "🍜 全室內",
+              mapQuery: "Kyoto+Porta+Japan"
+            },
+            {
+              time: "20:00–20:45",
+              title: "飯店附近超市補貨・早點回飯店休息",
+              desc: "買妥飲水、早餐與零食（可順手備好透明傘或暖暖包），返回飯店泡澡早點休息。",
+              tag: "🛒 採買",
+              mapQuery: "Supermarket+near+THE+BLOSSOM+KYOTO+Japan"
+            }
+          ],
+          transport: [
+            "抵達京都站遇雨時，由計程車乘車處直達 THE BLOSSOM KYOTO（約 5–7 分鐘）最舒適。",
+            "往返京都站用餐搭地下鐵烏丸線（五條站 ↔ 京都站），出站直接連通 Porta 地下街。"
+          ],
+          notes: [
+            "取消的伏見稻荷大社可視隔日清晨天氣，改於 DAY 2 早上 07:00 出發補訪。",
+            "可向飯店櫃檯確認是否提供房客免費雨傘借用。"
+          ]
+        }
+      },
+
+      2: {
+        dayNum: 2,
+        shortLabel: "D2",
+        dateShort: "02/03",
+        weekday: "三",
+        shortTheme: "清水東山",
+        dateFull: "2027/02/03（三）",
+        hotel: "THE BLOSSOM KYOTO",
+        sunny: {
+          title: "清水寺・東山・祇園",
+          route: "飯店 → 清水寺 → 三年坂 → 二年坂 → 八坂庚申堂 → 八坂神社 → 祇園 → 河原町",
+          items: [
+            {
+              time: "07:30–08:00",
+              title: "飯店出發前往清水寺附近並步行上坡",
+              desc: "搭市巴士或計程車前往清水道／五條坂再步行上坡。（備註：若 D1 未去伏見稻荷，改 07:00 出發先去伏見稻荷，約 09:30 抵清水寺）",
+              tag: "🚌 出發"
+            },
+            {
+              time: "08:00–09:20",
+              title: "清水寺、清水舞台",
+              desc: "清晨人潮相對較少，飽覽清水舞台與音羽瀑布冬日風光；注意冬季石板路防滑。",
+              tag: "⛩️ 世界遺產",
+              mapQuery: "Kiyomizu-dera+Kyoto+Japan",
+              webUrl: "https://www.kiyomizudera.or.jp/en/",
+              webLabel: "清水寺官網"
+            },
+            {
+              time: "09:20–10:40",
+              title: "三年坂、二年坂散策拍照",
+              desc: "順著懷舊町家石板坡道一路向下慢逛特色小店、伴手禮與絕美街景。",
+              tag: "📸 古街",
+              mapQuery: "Sannenzaka+Kyoto+Japan"
+            },
+            {
+              time: "10:40–11:20",
+              title: "八坂庚申堂、高台寺周邊（可選）",
+              desc: "色彩繽紛的祈福猿球拍照景點，或順路漫步高台寺、石塀小路周邊。",
+              tag: "🎨 可選",
+              mapQuery: "Yasaka+Koshindo+Kyoto+Japan"
+            },
+            {
+              time: "11:30–12:40",
+              title: "東山或祇園午餐",
+              desc: "在東山或祇園周邊品嚐京料理、親子丼、烏龍麵或湯豆腐稍作歇息。",
+              tag: "🍱 午餐",
+              mapQuery: "Gion+Kyoto+Japan"
+            },
+            {
+              time: "12:50–13:30",
+              title: "八坂神社參拜",
+              desc: "參觀朱紅西樓門與本殿，祈求平安與好緣。",
+              tag: "⛩️ 神社",
+              mapQuery: "Yasaka+Jinja+Kyoto+Japan"
+            },
+            {
+              time: "13:30–14:20",
+              title: "祇園花見小路散策",
+              desc: "感受傳統茶屋町家街景；請留意私有道路與禁止攝影標示，切勿攔阻藝舞妓。",
+              tag: "🏮 散策",
+              mapQuery: "Hanamikoji+Street+Kyoto+Japan"
+            },
+            {
+              time: "14:30–17:00",
+              title: "河原町、鴨川四條大橋、咖啡自由散策",
+              desc: "漫步鴨川畔、找間和風咖啡館歇腳；大型購物留到 DAY 4 更輕鬆。",
+              tag: "☕ 慢步",
+              mapQuery: "Shijo+Bridge+Kyoto+Japan"
+            },
+            {
+              time: "17:30–19:00",
+              title: "祇園／河原町晚餐・19:00 後回飯店",
+              desc: "享完晚餐後搭公車、地下鐵或計程車返回 THE BLOSSOM KYOTO。",
+              tag: "🍽️ 晚餐",
+              mapQuery: "Shijo+Kawaramachi+Kyoto+Japan"
+            }
+          ],
+          transport: [
+            "飯店出發可搭市巴士至五條坂／清水道，或搭計程車減少轉乘與爬坡。",
+            "清水寺 → 三年坂 → 二年坂 → 八坂神社 → 祇園 → 河原町為順向下坡步行路線。",
+            "晚間可從四條站搭地下鐵烏丸線 1 站直返五條站。"
+          ],
+          notes: [
+            "若 D1 未能前往伏見稻荷，今日改為 07:00 出發、07:30–08:40 伏見稻荷，約 09:30 抵清水寺，下午縮短散策時間。",
+            "東山石板坡道冬季可能結露濕滑，務必穿著防滑好走的鞋子。",
+            "祇園請嚴守私有道路與禁拍規定。"
+          ]
+        },
+        rainy: {
+          title: "三十三間堂・國立博物館・河原町避雨茶寮",
+          route: "飯店 → 計程車 → 三十三間堂 → 京都國立博物館 → 河原町百貨午餐 → 全室內拱廊＆祇園抹茶屋 → 晚餐",
+          rainNote: "避開濕滑危險的東山石板長坡！上午搭計程車直達全室內的「三十三間堂」與「京都國立博物館」，中午起移至四條河原町百貨、遮雨拱廊與祇園老字號抹茶屋愜意避雨。",
+          items: [
+            {
+              time: "08:45–09:10",
+              title: "飯店出發搭計程車前往三十三間堂",
+              desc: "車程短且門口直達，完全避開雨天撐傘爬坡與等公車的不便。",
+              tag: "🚕 直達"
+            },
+            {
+              time: "09:10–10:25",
+              title: "三十三間堂（全室內本堂千手觀音）",
+              desc: "壯觀的 1001 尊金色千手觀音像全數位於莊嚴木造室內本堂中，雨天必訪國寶名所。",
+              tag: "🏛️ 全室內",
+              mapQuery: "Sanjusangendo+Kyoto+Japan"
+            },
+            {
+              time: "10:30–12:00",
+              title: "京都國立博物館",
+              desc: "就在三十三間堂正對面！室內悠閒欣賞京都千年佛教美術、書畫與特展。",
+              tag: "🖼️ 博物館",
+              mapQuery: "Kyoto+National+Museum+Japan"
+            },
+            {
+              time: "12:15–13:45",
+              title: "四條河原町百貨午餐（高島屋 S.C.／大丸京都店）",
+              desc: "搭計程車移至四條河原町，於京都高島屋 S.C. 或大丸京都店室內餐廳暖胃用餐。",
+              tag: "🍲 百貨午餐",
+              mapQuery: "Kyoto+Takashimaya+Shopping+Center+Japan"
+            },
+            {
+              time: "13:45–15:30",
+              title: "四條地下連通道・全室內拱廊慢逛",
+              desc: "暢逛四條通地下連通道、百貨商場與有遮雨棚的商店街，乾爽輕鬆逛街。",
+              tag: "🛍️ 避雨散策",
+              mapQuery: "Shijo+Kawaramachi+Kyoto+Japan"
+            },
+            {
+              time: "15:30–17:00",
+              title: "祇園老字號抹茶屋避雨品茶",
+              desc: "在細雨氛圍中走進祇園老字號茶寮品嚐熱抹茶、抹茶聖代與和菓子。",
+              tag: "🍵 抹茶茶寮",
+              mapQuery: "Gion+Kyoto+Japan"
+            },
+            {
+              time: "17:30–19:30",
+              title: "河原町室內餐廳晚餐・回飯店休息",
+              desc: "用餐後可由四條站搭地下鐵烏丸線 1 站回到五條站，或搭計程車回飯店。",
+              tag: "🍽️ 室內晚餐",
+              mapQuery: "Shijo+Kawaramachi+Kyoto+Japan"
+            }
+          ],
+          transport: [
+            "五條飯店 → 三十三間堂 → 四條河原町皆為短程計程車距離，省時又不淋濕。",
+            "大丸京都店與京都高島屋 S.C. 間有四條地下連通道相接。"
+          ],
+          notes: [
+            "三十三間堂本堂內禁止拍照且需脫鞋，2 月地板較冰涼建議穿厚襪。",
+            "出發前確認京都國立博物館當日特展與開館時間（週一公休，週三原則正常開放）。"
+          ]
+        }
+      },
+
+      3: {
+        dayNum: 3,
+        shortLabel: "D3",
+        dateShort: "02/04",
+        weekday: "四",
+        shortTheme: "嵐山嵐電",
+        dateFull: "2027/02/04（四）",
+        hotel: "THE BLOSSOM KYOTO",
+        sunny: {
+          title: "嵐山一日・嵐電回程",
+          route: "JR 嵯峨嵐山站 → 竹林小徑 → 野宮神社 → 天龍寺 → 嵐山大街 → 渡月橋 → 屋形船（可選）→ 嵐電回市區",
+          items: [
+            {
+              time: "08:00–09:00",
+              title: "五條站 → 京都站轉 JR 嵯峨野線 → 嵯峨嵐山站",
+              desc: "搭地下鐵到京都站後轉 JR 嵯峨野線（山陰本線）至嵯峨嵐山站。本次不搭觀光小火車。",
+              tag: "🚃 JR 去程",
+              mapQuery: "Saga-Arashiyama+Station+Kyoto+Japan"
+            },
+            {
+              time: "09:00–10:00",
+              title: "步行至竹林區・嵐山竹林小徑",
+              desc: "趁上午光影與人潮較清幽時漫步翠綠竹林步道。",
+              tag: "🎋 必訪",
+              mapQuery: "Arashiyama+Bamboo+Grove+Kyoto+Japan"
+            },
+            {
+              time: "10:00–10:30",
+              title: "野宮神社",
+              desc: "竹林旁的黑木鳥居古神社，以良緣祈福與精緻御守聞名。",
+              tag: "⛩️ 神社",
+              mapQuery: "Nonomiya+Shrine+Kyoto+Japan",
+              webUrl: "https://www.nonomiya.com/",
+              webLabel: "野宮神社官網"
+            },
+            {
+              time: "10:40–11:50",
+              title: "天龍寺庭園",
+              desc: "欣賞世界遺產曹源池庭園與嵐山借景，依現場開放入口規劃順向動線。",
+              tag: "🏯 世界遺產",
+              mapQuery: "Tenryuji+Temple+Kyoto+Japan",
+              webUrl: "https://www.tenryuji.com/en/visit/",
+              webLabel: "天龍寺官網"
+            },
+            {
+              time: "12:00–13:10",
+              title: "嵐山大街午餐",
+              desc: "享用湯豆腐、手打蕎麥麵或嵐山在地風味定食。",
+              tag: "🍜 午餐",
+              mapQuery: "Arashiyama+Shopping+Street+Kyoto+Japan"
+            },
+            {
+              time: "13:10–13:50",
+              title: "渡月橋、桂川河岸散步",
+              desc: "嵐山最具代表性的經典木橋，沿桂川欣賞冬季山河景致。",
+              tag: "🌉 地標",
+              mapQuery: "Togetsukyo+Bridge+Kyoto+Japan"
+            },
+            {
+              time: "14:00–14:40",
+              title: "嵐山屋形船（可選）",
+              desc: "渡月橋旁約 30 分鐘短程遊覽船（不搭長程保津川下り）。請備日圓現金，視 2 月冬季營運與天候決定。",
+              tag: "🛶 可選",
+              mapQuery: "Arashiyama+Tsusen+Kyoto+Japan",
+              webUrl: "https://arashiyama-yakatabune.com/",
+              webLabel: "嵐山通船官網"
+            },
+            {
+              time: "14:40–15:40",
+              title: "嵐山大街甜點、咖啡、伴手禮",
+              desc: "悠閒品嚐抹茶甜點、咖啡並採買嵐山特色伴手禮。",
+              tag: "☕ 甜點"
+            },
+            {
+              time: "15:40–17:00",
+              title: "嵐電嵐山站・友禪光林 → 搭嵐電回四條大宮",
+              desc: "參觀和服柱裝置藝術「友禪光林」，搭嵐電經帷子ノ辻返市區。（備選方案 B：若欲順遊仁和寺／龍安寺／妙心寺，須提前於 14:15 搭嵐電轉北野線）",
+              tag: "🚋 嵐電",
+              mapQuery: "Kimono+Forest+Arashiyama+Kyoto+Japan",
+              webUrl: "https://www.keifuku.co.jp/",
+              webLabel: "嵐電官網"
+            },
+            {
+              time: "18:00–20:00",
+              title: "京都市區晚餐・20:00 回飯店休息",
+              desc: "由四條大宮轉乘或步行前往市區晚餐，20:00 返回飯店。",
+              tag: "🍽️ 晚餐",
+              mapQuery: "Randen+Shijo-Omiya+Station+Kyoto+Japan"
+            }
+          ],
+          transport: [
+            "去程：地下鐵五條站 → 京都站轉 JR 嵯峨野線 → 嵯峨嵐山站。",
+            "回程預設 A：嵐電嵐山站 → 帷子ノ辻站（續搭本線）→ 四條大宮站。",
+            "回程方案 B（可選寺院）：務必於 14:15 前由嵐山搭嵐電至帷子ノ辻轉北野線至御室仁和寺站。"
+          ],
+          notes: [
+            "本次不安排嵯峨野觀光小火車。",
+            "屋形船若遇風大、下雨、水位異常或氣溫過低即直接略過，不影響行程。",
+            "仁和寺、龍安寺、妙心寺擇一即可，並先確認冬季最後入場時間。"
+          ]
+        },
+        rainy: {
+          title: "煙雨天龍寺・福田美術館／鐵道博物館室內遊",
+          route: "JR 嵯峨嵐山站 → 天龍寺大方丈室內迴廊 → 嵐山室內午餐 → 福田美術館 OR 鐵道博物館／水族館 → 晚餐",
+          rainNote: "直接取消嵐山屋形船與戶外河岸停留！上午坐於「天龍寺大方丈室內迴廊」靜賞煙雨曹源池（雨天極具水墨禪意），下午訪「福田美術館」賞展兼看渡月橋雨景，或提早回市區轉往京都鐵道博物館／水族館。",
+          items: [
+            {
+              time: "08:30–09:30",
+              title: "飯店出發 → JR 嵯峨野線至嵯峨嵐山站",
+              desc: "地下鐵轉 JR 嵯峨野線直抵嵐山，雨天可稍微從容出門。",
+              tag: "🚃 JR",
+              mapQuery: "Saga-Arashiyama+Station+Kyoto+Japan"
+            },
+            {
+              time: "09:45–11:30",
+              title: "天龍寺大方丈室內迴廊・坐賞煙雨曹源池",
+              desc: "購買諸堂參拜券，在寬敞木造室內榻榻米迴廊坐觀霧氣繚繞的曹源池與嵐山遠景，是雨天獨有的極致和風體驗。",
+              tag: "🏯 迴廊賞雨",
+              mapQuery: "Tenryuji+Temple+Kyoto+Japan",
+              webUrl: "https://www.tenryuji.com/en/visit/",
+              webLabel: "天龍寺官網"
+            },
+            {
+              time: "11:45–13:10",
+              title: "嵐山大街室內餐廳午餐",
+              desc: "於室內餐廳慢慢享用熱呼呼的湯豆腐御膳或京風烏龍麵。",
+              tag: "🍲 室內午餐",
+              mapQuery: "Arashiyama+Shopping+Street+Kyoto+Japan"
+            },
+            {
+              time: "13:20–15:00",
+              title: "福田美術館（室內看展兼賞渡月橋雨景）",
+              desc: "位於桂川畔的現代和風建築美術館，館內設有絕景咖啡廳可隔著大片落地窗邊喝咖啡邊俯瞰雨中渡月橋。",
+              tag: "🎨 美術館",
+              mapQuery: "Fukuda+Art+Museum+Kyoto+Japan"
+            },
+            {
+              time: "15:15–17:30",
+              title: "選項 B：提早搭嵐電／JR 回市區訪室內展館",
+              desc: "若不想久留嵐山，可於午餐後直接搭 JR 嵯峨野線免轉車到「梅小路京都西站」暢遊京都鐵道博物館或京都水族館，或回京都站室內逛街。",
+              tag: "🏛️ 室內替代",
+              mapQuery: "Kyoto+Railway+Museum+Japan"
+            },
+            {
+              time: "18:00–20:00",
+              title: "京都站或市區室內晚餐・20:00 回飯店",
+              desc: "享用熱湯料理、燒肉或居酒屋晚餐後返回 THE BLOSSOM KYOTO 休息。",
+              tag: "🍽️ 晚餐",
+              mapQuery: "Kyoto+Station+Japan"
+            }
+          ],
+          transport: [
+            "從天龍寺步行至福田美術館約 6–8 分鐘；若改去京都鐵道博物館／水族館，搭 JR 嵯峨野線免轉車即可直達「梅小路京都西站」。",
+            "也可搭嵐電從嵐山站慢悠悠返回四條大宮轉入市區。"
+          ],
+          notes: [
+            "天龍寺大方丈室內需脫鞋參觀，雨天建議多備一雙乾襪在隨身包中。",
+            "福田美術館與鐵道博物館出發前建議確認當日換展休館公告。"
+          ]
+        }
+      },
+
+      4: {
+        dayNum: 4,
+        shortLabel: "D4",
+        dateShort: "02/05",
+        weekday: "五",
+        shortTheme: "錦市場",
+        dateFull: "2027/02/05（五）",
+        hotel: "OMO5 京都三條 by 星野集團",
+        sunny: {
+          title: "換飯店・錦市場・河原町購物",
+          route: "THE BLOSSOM KYOTO → OMO5 京都三條 → 錦市場 → 寺町、新京極 → 四條河原町 → 晚餐 → 飯店",
+          items: [
+            {
+              time: "09:00–11:00",
+              title: "早餐整理行李・11:00 THE BLOSSOM KYOTO 退房",
+              desc: "悠閒享用早餐並打包前三晚行李，確認房內無遺漏物品後於 11:00 完成退房。",
+              tag: "🧳 退房",
+              mapQuery: "THE+BLOSSOM+KYOTO+Japan"
+            },
+            {
+              time: "11:00–12:00",
+              title: "搭計程車前往 OMO5 京都三條寄放行李",
+              desc: "直達河原町三條寄放行李，向櫃檯確認下午正式 Check-in 時間。",
+              tag: "🚕 換飯店",
+              mapQuery: "OMO5+Kyoto+Sanjo+by+Hoshino+Resorts+Japan"
+            },
+            {
+              time: "12:00–13:30",
+              title: "錦市場：小吃、午餐、伴手禮",
+              desc: "務必先逛以免部分店家傍晚打烊；購買食物請在店家指定區域內食用，避免邊走邊吃。",
+              tag: "🍡 錦市場",
+              mapQuery: "Nishiki+Market+Kyoto+Japan",
+              webUrl: "https://www.kyoto-nishiki.or.jp/en/",
+              webLabel: "錦市場官網"
+            },
+            {
+              time: "13:30–15:30",
+              title: "寺町京極・新京極商店街",
+              desc: "逛藥妝店、雜貨、文具與扭蛋，輕鬆採買特色好物。",
+              tag: "🛍️ 商店街",
+              mapQuery: "Shinkyogoku+Shopping+Street+Kyoto+Japan"
+            },
+            {
+              time: "15:30–16:30",
+              title: "回 OMO5 Check-in、休息放戰利品",
+              desc: "回飯店辦理進房、放下手邊採購袋並短暫休息充電。",
+              tag: "🏮 入住",
+              mapQuery: "OMO5+Kyoto+Sanjo+by+Hoshino+Resorts+Japan"
+            },
+            {
+              time: "16:30–18:30",
+              title: "四條河原町・京都高島屋 S.C.・藤井大丸・藥妝",
+              desc: "集中採買專櫃、選物與藥妝（護照務必隨身攜帶辦理免稅，並妥善保管收據）。",
+              tag: "🏬 百貨購物",
+              mapQuery: "Kyoto+Takashimaya+Shopping+Center+Japan"
+            },
+            {
+              time: "19:00–20:30",
+              title: "河原町／三條／先斗町晚餐・21:00 回飯店整理",
+              desc: "感受先斗町夜色與美食，21:00 回 OMO5 整理行李箱，為明天返台做準備。",
+              tag: "🍶 晚餐",
+              mapQuery: "Pontocho+Kyoto+Japan"
+            }
+          ],
+          transport: [
+            "THE BLOSSOM KYOTO → OMO5 京都三條：攜帶行李建議直接搭計程車，約 10 分鐘抵達。",
+            "錦市場、寺町京極、新京極、四條河原町與先斗町皆在 OMO5 步行範圍內。"
+          ],
+          notes: [
+            "錦市場請遵守「不邊走邊吃」禮儀，於店內或指定立食區享用。",
+            "2027 年日本旅客免稅／退稅制度請依當時店家公告辦理，護照務必隨身帶著。"
+          ]
+        },
+        rainy: {
+          title: "全遮雨拱廊・百貨無縫購物美食日",
+          route: "THE BLOSSOM KYOTO → 計程車赴 OMO5 → 錦市場（有棚）→ 寺町／新京極拱廊 → 四條地下連通道 → 高島屋／藤井大丸／BAL → 飯店",
+          rainNote: "本日原定動線絕大部分皆在遮雨拱廊與室內百貨中，是最棒的雨天行程！11:00 直接搭計程車換飯店寄放行李，全程沿頂棚商店街與四條地下連通道輕鬆血拚吃美食。",
+          items: [
+            {
+              time: "09:00–11:00",
+              title: "悠閒早餐打包・11:00 退房搭計程車換飯店",
+              desc: "直接於飯店門口搭計程車直達 OMO5 京都三條寄放行李，行李箱完全不會淋雨。",
+              tag: "🚕 免淋雨",
+              mapQuery: "OMO5+Kyoto+Sanjo+by+Hoshino+Resorts+Japan"
+            },
+            {
+              time: "12:00–13:45",
+              title: "錦市場（全頂棚遮雨拱廊）午餐小吃",
+              desc: "由 OMO5 步行即入遮雨棚街區，在溫暖燈光下逛錦市場品嚐熱騰騰關東煮、玉子燒與海味小吃。",
+              tag: "🍡 全頂棚",
+              mapQuery: "Nishiki+Market+Kyoto+Japan"
+            },
+            {
+              time: "13:45–15:30",
+              title: "寺町通・新京極商店街無縫避雨採買",
+              desc: "全程走頂棚商店街逛藥妝、雜貨、伴手禮與扭蛋，完全不需收折雨傘。",
+              tag: "🛍️ 拱廊購物",
+              mapQuery: "Teramachi+Kyogoku+Shopping+Street+Kyoto+Japan"
+            },
+            {
+              time: "15:30–16:30",
+              title: "回 OMO5 辦理 Check-in・卸貨歇腳",
+              desc: "回房放好採買戰利品、擦乾雨具並喝杯熱茶稍微喘口氣。",
+              tag: "☕ 飯店休憩",
+              mapQuery: "OMO5+Kyoto+Sanjo+by+Hoshino+Resorts+Japan"
+            },
+            {
+              time: "16:30–18:45",
+              title: "四條地下連通道 → 高島屋 S.C.・藤井大丸・京都 BAL",
+              desc: "利用四條地下道直通京都高島屋 S.C.、藤井大丸與質感滿分的京都 BAL 室內購物（無印旗艦店、選物、藥妝）。",
+              tag: "🏬 全室內百貨",
+              mapQuery: "Kyoto+BAL+Japan"
+            },
+            {
+              time: "19:00–20:30",
+              title: "三條／河原町室內餐廳晚餐・21:00 回飯店打包",
+              desc: "選擇商場樓上或拱廊內餐廳用餐，餐後回 OMO5 整理戰利品與分類托運液體。",
+              tag: "🍽️ 室內晚餐",
+              mapQuery: "Shijo+Kawaramachi+Kyoto+Japan"
+            }
+          ],
+          transport: [
+            "往返河原町三條與四條之間多利用寺町通／新京極有棚商店街及四條地下道，大幅減少淋雨機會。",
+            "飯店就在鬧區旁，戰利品太重可隨時走回房放下。"
+          ],
+          notes: [
+            "自備輕便防水購物袋保護紙盒伴手禮。",
+            "護照隨身攜帶辦理免稅，超過 100ml 的液體與乳霜今晚即可先收進托運行李箱。"
+          ]
+        }
+      },
+
+      5: {
+        dayNum: 5,
+        shortLabel: "D5",
+        dateShort: "02/06",
+        weekday: "六",
+        shortTheme: "京都返台",
+        dateFull: "2027/02/06（六）",
+        hotel: "返抵台灣（溫暖的家）",
+        sunny: {
+          title: "京都站最後採買・返回台灣",
+          route: "OMO5 京都三條 → 京都站寄放行李 → AVANTI 唐吉訶德 → 藥妝／AEON → 領行李 → HARUKA → 關西機場",
+          items: [
+            {
+              time: "08:00–09:30",
+              title: "早餐整理行李、檢查護照機票・OMO5 退房",
+              desc: "確認護照、電子機票、退稅收據、液體托運及行動電源隨身，建議 09:00–09:30 完成退房。",
+              tag: "🧳 退房",
+              mapQuery: "OMO5+Kyoto+Sanjo+by+Hoshino+Resorts+Japan"
+            },
+            {
+              time: "09:30–10:30",
+              title: "前往京都站寄放大型行李・確認 HARUKA 車票",
+              desc: "搭計程車（最省力）或地下鐵至京都站。週六大型置物櫃易客滿，優先選人工寄放櫃台並拍下位置。",
+              tag: "🛅 寄放行李",
+              mapQuery: "Luggage+Storage+Kyoto+Station+Japan"
+            },
+            {
+              time: "10:30–12:00",
+              title: "京都 AVANTI 唐吉訶德・周邊藥妝採買",
+              desc: "位於京都站八條口對面，輕鬆補齊最後伴手禮、零食與美妝日用品。",
+              tag: "🐧 唐吉訶德",
+              mapQuery: "Don+Quijote+Kyoto+Avanti+Japan"
+            },
+            {
+              time: "12:00–12:45",
+              title: "京都站／AVANTI／AEON 午餐",
+              desc: "享用午餐並留意時間，確保後續領行李與搭車不匆忙。",
+              tag: "🍱 午餐",
+              mapQuery: "Kyoto+Station+Hachijo+Exit+Japan"
+            },
+            {
+              time: "12:45–13:45",
+              title: "AEON MALL KYOTO 或京都站內最後補買",
+              desc: "若上午寄放行李或結帳排隊耗時過久，優先取消 AEON，確保從容回站搭車。",
+              tag: "🛍️ 最後補貨",
+              mapQuery: "AEON+MALL+KYOTO+Japan"
+            },
+            {
+              time: "13:45–14:40",
+              title: "回京都站領行李整理・進站找月台",
+              desc: "領取行李、將所有液體乳霜妥善收入托運行李箱，提早進 JR 閘口候車。",
+              tag: "📦 準備搭車",
+              mapQuery: "Kyoto+Station+Japan"
+            },
+            {
+              time: "約 14:30–14:45",
+              title: "搭 JR HARUKA 前往關西機場",
+              desc: "依已訂 HARUKA 班次發車，預計約 15:50–16:10 抵達關西國際機場。",
+              tag: "🚄 HARUKA",
+              mapQuery: "Kyoto+Station+Japan"
+            },
+            {
+              time: "16:10–19:05",
+              title: "華航報到托運・出境免稅 → CI173 起飛返台",
+              desc: "預留約 3 小時完成華航櫃檯報到、托運、安檢出境與免稅店購物；約 19:05 搭 CI173 平安返台（依電子機票為準）。",
+              tag: "✈️ 平安返台",
+              mapQuery: "Kansai+International+Airport+Japan"
+            }
+          ],
+          transport: [
+            "OMO5 → 京都站：攜帶行李強烈建議搭計程車；地下鐵須從京都市役所前站搭東西線至烏丸御池轉烏丸線。",
+            "AVANTI 與 AEON MALL KYOTO 皆在京都站八條口（南側）步行圈內。",
+            "京都站 → 關西機場：JR 特急 HARUKA（常為 30 號月台，以現場顯示為準）。"
+          ],
+          notes: [
+            "週六大型置物櫃常滿，優先使用京都站人工行李寄放櫃台或預約寄放服務。",
+            "超過手提限制的液體／乳霜放入托運；行動電源與鋰電池務必隨身攜帶上機。",
+            "一切採買以不耽誤 HARUKA 班次與 16:00 抵達關西機場為最優先。"
+          ]
+        },
+        rainy: {
+          title: "八條口直達・全地下連通採買安心返台",
+          route: "OMO5（計程車直達）→ 京都站八條口寄行李 → 地下連通道 AVANTI 唐吉訶德 → Porta／伊勢丹 → HARUKA → 關西機場",
+          rainNote: "OMO5 退房後務必直接搭計程車至京都站八條口（免拖行李淋雨），行李寄人工櫃台後全程走地下連通道逛 AVANTI 唐吉訶德與京都站內 Porta／伊勢丹伴手禮區，取消需走戶外路段的 AEON MALL，提早安心搭 HARUKA！",
+          items: [
+            {
+              time: "08:00–09:20",
+              title: "早餐檢查證件・請飯店代叫計程車並退房",
+              desc: "週六下雨市區計程車較搶手，建議提早 15 分鐘請 OMO5 櫃檯協助叫車，09:20 前完成退房。",
+              tag: "🚕 提早叫車",
+              mapQuery: "OMO5+Kyoto+Sanjo+by+Hoshino+Resorts+Japan"
+            },
+            {
+              time: "09:20–10:15",
+              title: "計程車直達京都站八條口・人工櫃台寄放行李",
+              desc: "於八條口有遮雨棚下車處下車，將行李寄放於站內人工寄放櫃台（拍照記住位置）並確認 HARUKA 車票。",
+              tag: "🛅 有棚寄放",
+              mapQuery: "Kyoto+Station+Hachijo+Exit+Japan"
+            },
+            {
+              time: "10:15–11:50",
+              title: "地下連通道直達京都 AVANTI 唐吉訶德",
+              desc: "從京都站八條口地下連通道直接進入 AVANTI 地下樓層，全程零淋雨採買唐吉訶德與藥妝。",
+              tag: "🐧 地下直通",
+              mapQuery: "Don+Quijote+Kyoto+Avanti+Japan"
+            },
+            {
+              time: "11:50–13:30",
+              title: "京都站內 Porta／伊勢丹午餐與伴手禮補買",
+              desc: "取消需走戶外人行道的 AEON MALL KYOTO！留在站內 Porta 地下街、拉麵小路或伊勢丹 B1 吃午餐與買京都限定伴手禮。",
+              tag: "🍜 全站內",
+              mapQuery: "Kyoto+Porta+Japan"
+            },
+            {
+              time: "13:30–14:30",
+              title: "提早回站領行李打包・確認 JR 雨天運行狀況",
+              desc: "提早領取行李並把新買液體／藥妝裝箱，同時確認 JR 西日本是否有受天候影響班次。",
+              tag: "📦 提早進站",
+              mapQuery: "Kyoto+Station+Japan"
+            },
+            {
+              time: "約 14:30–14:45",
+              title: "搭 JR HARUKA 直達關西機場（約 15:50–16:10 抵）",
+              desc: "穩妥抵達關西機場，從容辦理華航 CI173 報到、托運、出境與免稅採買，約 19:05 起飛返台。",
+              tag: "✈️ 安心返台",
+              mapQuery: "Kansai+International+Airport+Japan"
+            }
+          ],
+          transport: [
+            "OMO5 → 京都站八條口請務必搭計程車，避免雨天拉行李換乘東西線與烏丸線。",
+            "京都站八條口地下連通道標示清楚，沿「AVANTI」指示步行即完全免淋雨。"
+          ],
+          notes: [
+            "若遇豪雨或強風，出發前留意 JR 西日本官方運行狀態，必要時可提早一班 HARUKA 前往機場。",
+            "液體／乳霜放托運、行動電源隨身攜帶，護照與退稅收據隨手好拿。"
+          ]
+        }
+      }
+    };
+
+    /* ---------------------------------------------------------
+       2. DEFAULT PRE-TRIP CHECKLIST (Exact 10 Items)
+       --------------------------------------------------------- */
+    const DEFAULT_CHECKLIST = [
+      { id: "c1", text: "確認 CI152、CI173 電子機票、起降時間及航廈", done: false },
+      { id: "c2", text: "確認兩間飯店訂房、入住／退房及行李寄放規則", done: false },
+      { id: "c3", text: "預訂去程與回程 HARUKA，返程以約 16:00 抵達機場為目標", done: false },
+      { id: "c4", text: "準備 ICOCA 或其他可用交通 IC 卡，以及日圓現金", done: false },
+      { id: "c5", text: "確認 Visit Japan Web 入境資料、護照、旅遊保險及網路 eSIM", done: false },
+      { id: "c6", text: "確認嵐山屋形船冬季營運與仁和寺等可選景點最後入場時間", done: false },
+      { id: "c7", text: "確認日本 2027 年旅客免稅／退稅制度及機場流程", done: false },
+      { id: "c8", text: "下載離線地圖、儲存本手冊與飯店訂房資訊", done: false },
+      { id: "c9", text: "準備保暖外套、圍巾、手套、防滑鞋及暖暖包", done: false },
+      { id: "c10", text: "出發前確認 2 月京都天氣、交通異動與景點臨時休業資訊", done: false }
+    ];
+
+    /* ---------------------------------------------------------
+       3. APP STATE & LOCALSTORAGE PERSISTENCE
+       --------------------------------------------------------- */
+    const STORAGE_KEYS = {
+      WEATHER: "kyoto2027_dark_weather",
+      DAY: "kyoto2027_dark_day",
+      CHECKLIST: "kyoto2027_checklist"
+    };
+
+    let state = {
+      weather: "sunny",
+      day: 1,
+      tab: "itinerary",
+      tipsOpen: false,
+      checklist: []
+    };
+
+    function loadState() {
+      try {
+        const savedWeather = localStorage.getItem(STORAGE_KEYS.WEATHER);
+        if (savedWeather === "sunny" || savedWeather === "rainy") {
+          state.weather = savedWeather;
+        }
+        const savedDay = parseInt(localStorage.getItem(STORAGE_KEYS.DAY), 10);
+        if (savedDay >= 1 && savedDay <= 5) {
+          state.day = savedDay;
+        }
+        const savedList = localStorage.getItem(STORAGE_KEYS.CHECKLIST);
+        if (savedList) {
+          const parsed = JSON.parse(savedList);
+          state.checklist = Array.isArray(parsed) && parsed.length > 0
+            ? parsed
+            : JSON.parse(JSON.stringify(DEFAULT_CHECKLIST));
+        } else {
+          state.checklist = JSON.parse(JSON.stringify(DEFAULT_CHECKLIST));
+        }
+      } catch (err) {
+        console.warn("LocalStorage fallback:", err);
+        state.checklist = JSON.parse(JSON.stringify(DEFAULT_CHECKLIST));
+      }
+    }
+
+    function saveChecklist() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.CHECKLIST, JSON.stringify(state.checklist));
+      } catch (err) {
+        console.warn("Save checklist failed:", err);
+      }
+    }
+
+    /* ---------------------------------------------------------
+       4. REAL-TIME DEPARTURE COUNTDOWN (2027/02/02 09:40 CST)
+       --------------------------------------------------------- */
+    const DEPARTURE_TIME = new Date("2027-02-02T09:40:00+08:00").getTime();
+    const TRIP_START_DAY = new Date("2027-02-02T00:00:00+08:00").getTime();
+    const TRIP_END_TIME = new Date("2027-02-06T23:59:59+08:00").getTime();
+
+    function updateCountdown() {
+      const now = Date.now();
+      const countdownBox = document.getElementById("countdownBox");
+      const statusBox = document.getElementById("tripStatusBox");
+      const statusText = document.getElementById("tripStatusText");
+
+      if (now < DEPARTURE_TIME) {
+        const diff = DEPARTURE_TIME - now;
+        const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+        const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+        const mins = Math.floor((diff / (1000 * 60)) % 60);
+        const secs = Math.floor((diff / 1000) % 60);
+
+        countdownBox.classList.remove("hidden");
+        statusBox.classList.add("hidden");
+
+        document.getElementById("cdDays").textContent = days;
+        document.getElementById("cdHours").textContent = String(hours).padStart(2, "0");
+        document.getElementById("cdMins").textContent = String(mins).padStart(2, "0");
+        document.getElementById("cdSecs").textContent = String(secs).padStart(2, "0");
+      } else if (now <= TRIP_END_TIME) {
+        const currentDay = Math.min(5, Math.max(1, Math.floor((now - TRIP_START_DAY) / (1000 * 60 * 60 * 24)) + 1));
+        countdownBox.classList.add("hidden");
+        statusBox.classList.remove("hidden");
+        statusText.textContent = `⛩️ 京都旅途中 ・ 目前為 DAY ${currentDay}，願旅途順心`;
+      } else {
+        countdownBox.classList.add("hidden");
+        statusBox.classList.remove("hidden");
+        statusText.textContent = "✨ 2027 京都五天四夜紀行・圓滿落幕";
+      }
+    }
+
+    /* ---------------------------------------------------------
+       5. WEATHER THEME SWITCHING (SUNNY INK <-> RAINY INDIGO)
+       --------------------------------------------------------- */
+    function setWeather(mode, showFeedback = true) {
+      state.weather = mode;
+      try {
+        localStorage.setItem(STORAGE_KEYS.WEATHER, mode);
+      } catch (e) {}
+
+      document.documentElement.setAttribute("data-weather", mode);
+
+      // Update iOS theme-color meta for smooth notch/status bar tint
+      const themeMeta = document.getElementById("themeColorMeta");
+      if (themeMeta) {
+        themeMeta.setAttribute("content", mode === "sunny" ? "#0D0E12" : "#0B111C");
+      }
+
+      const pill = document.getElementById("weatherPill");
+      const btnSunny = document.getElementById("btnSunny");
+      const btnRainy = document.getElementById("btnRainy");
+
+      if (mode === "sunny") {
+        pill.style.transform = "translateX(0%)";
+        btnSunny.style.color = "#F2EFE9";
+        btnRainy.style.color = "var(--text-muted)";
+        btnSunny.setAttribute("aria-selected", "true");
+        btnRainy.setAttribute("aria-selected", "false");
+
+        document.getElementById("weatherBadgeIcon").textContent = "☀️";
+        document.getElementById("weatherBadgeText").textContent = "晴天原定行程｜墨黑朱紅";
+        document.getElementById("heroDecorSunny").style.opacity = "0.14";
+        document.getElementById("heroDecorRainy").style.opacity = "0";
+      } else {
+        pill.style.transform = "translateX(100%)";
+        btnSunny.style.color = "var(--text-muted)";
+        btnRainy.style.color = "#EDF3F8";
+        btnSunny.setAttribute("aria-selected", "false");
+        btnRainy.setAttribute("aria-selected", "true");
+
+        document.getElementById("weatherBadgeIcon").textContent = "🌧️";
+        document.getElementById("weatherBadgeText").textContent = "雨天室內備案｜紺青霧藍";
+        document.getElementById("heroDecorSunny").style.opacity = "0";
+        document.getElementById("heroDecorRainy").style.opacity = "0.9";
+      }
+
+      renderDaySelector();
+      renderItinerary();
+
+      if (showFeedback) {
+        showToast(mode === "sunny" ? "☀️ 已切換：晴天原定行程" : "🌧️ 已切換：雨天室內備案");
+      }
+    }
+
+    /* ---------------------------------------------------------
+       6. 5-DAY SELECTOR BAR & TIMELINE RENDERING
+       --------------------------------------------------------- */
+    function setDay(dayNum) {
+      if (dayNum < 1 || dayNum > 5) return;
+      state.day = dayNum;
+      state.tipsOpen = false;
+      try {
+        localStorage.setItem(STORAGE_KEYS.DAY, String(dayNum));
+      } catch (e) {}
+
+      renderDaySelector();
+      renderItinerary();
+
+      if (window.scrollY > 235) {
+        window.scrollTo({ top: 185, behavior: "smooth" });
+      }
+    }
+
+    function renderDaySelector() {
+      const container = document.getElementById("dayTabsContainer");
+      let html = "";
+      for (let d = 1; d <= 5; d++) {
+        const info = ITINERARY_DATA[d];
+        const isActive = state.day === d;
+
+        const btnStyle = isActive
+          ? "accent-bg text-white border border-[var(--gold)] shadow-lg scale-[1.02]"
+          : "bg-[var(--bg-card)] text-[var(--text-secondary)] border border-[var(--border-subtle)]";
+        const dateClass = isActive ? "text-white/95" : "text-[var(--text-muted)]";
+        const themeClass = isActive ? "text-white font-semibold" : "text-[var(--text-secondary)]";
+
+        html += `
+          <button
+            type="button"
+            onclick="setDay(${d})"
+            class="min-h-[56px] flex flex-col items-center justify-center py-1.5 px-0.5 rounded-2xl transition-all duration-200 active:scale-95 ${btnStyle}"
+            aria-current="${isActive ? 'page' : 'false'}"
+          >
+            <span class="font-serif-jp text-[12px] font-bold leading-none tracking-wide">${info.shortLabel}</span>
+            <span class="text-[9.5px] mt-1 leading-none tabular-nums ${dateClass}">${info.dateShort} ${info.weekday}</span>
+            <span class="text-[10px] mt-1 leading-none truncate max-w-full px-0.5 ${themeClass}">${info.shortTheme}</span>
+          </button>
+        `;
+      }
+      container.innerHTML = html;
+    }
+
+    function toggleTips() {
+      state.tipsOpen = !state.tipsOpen;
+      const body = document.getElementById("tipsAccordionBody");
+      const chevron = document.getElementById("tipsChevron");
+      if (body && chevron) {
+        body.classList.toggle("hidden", !state.tipsOpen);
+        chevron.style.transform = state.tipsOpen ? "rotate(180deg)" : "rotate(0deg)";
+      }
+    }
+
+    function renderItinerary() {
+      const container = document.getElementById("itineraryContent");
+      const dayObj = ITINERARY_DATA[state.day];
+      const plan = dayObj[state.weather];
+
+      // Rainy mode explanation banner
+      const rainBannerHtml =
+        state.weather === "rainy" && plan.rainNote
+          ? `
+            <div class="rounded-2xl p-3.5 text-[12.5px] leading-relaxed flex items-start gap-2.5"
+                 style="background-color: var(--highlight-bg); border: 1px solid var(--highlight-border); color: var(--highlight-text);">
+              <span class="text-base leading-none mt-0.5 shrink-0">☔</span>
+              <div>
+                <div class="font-serif-jp font-bold mb-0.5 tracking-wide">本日雨天調整重點</div>
+                <p class="opacity-90">${plan.rainNote}</p>
+              </div>
+            </div>
+          `
+          : "";
+
+      // Vertical Japanese Timeline Cards
+      const timelineHtml = plan.items
+        .map((item, idx) => {
+          const isLast = idx === plan.items.length - 1;
+
+          const mapBtn = item.mapQuery
+            ? `
+              <a href="https://www.google.com/maps/search/?api=1&query=${item.mapQuery}"
+                 target="_blank" rel="noopener noreferrer"
+                 class="inline-flex items-center gap-1.5 min-h-[36px] px-3 py-1.5 rounded-xl accent-soft-bg gold-text text-[12px] font-semibold active:scale-95 transition-transform">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 accent-text shrink-0" viewBox="0 0 20 20" fill="currentColor">
+                  <path fill-rule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clip-rule="evenodd" />
+                </svg>
+                <span>Google Maps 導航</span>
+              </a>
+            `
+            : "";
+
+          const webBtn = item.webUrl
+            ? `
+              <a href="${item.webUrl}"
+                 target="_blank" rel="noopener noreferrer"
+                 class="inline-flex items-center gap-1 min-h-[36px] px-3 py-1.5 rounded-xl bg-[var(--bg-subtle)] border border-[var(--border-subtle)] text-[var(--text-secondary)] text-[12px] font-medium active:scale-95 transition-transform">
+                <span>🌐</span>
+                <span>${item.webLabel || "官網"}</span>
+              </a>
+            `
+            : "";
+
+          const actionsRow = mapBtn || webBtn ? `<div class="mt-3 flex flex-wrap gap-2">${mapBtn}${webBtn}</div>` : "";
+          const tzBadge = item.tz
+            ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-black/35 border border-[var(--border-subtle)] text-[var(--text-muted)]">${item.tz}</span>`
+            : "";
+
+          return `
+            <div class="relative flex gap-3 ${isLast ? '' : 'pb-4'}">
+              <!-- Vertical Wabi-Sabi Timeline Rail -->
+              <div class="flex flex-col items-center shrink-0 w-4 pt-2">
+                <div class="w-2.5 h-2.5 rounded-full accent-bg ring-4 ring-[var(--accent-soft)] z-10"></div>
+                ${isLast ? '' : '<div class="w-[1.5px] flex-1 mt-1.5 rounded-full" style="background-color: var(--timeline-line);"></div>'}
+              </div>
+
+              <!-- Lacquer Event Card -->
+              <div class="flex-1 lacquer-card rounded-[20px] p-3.5">
+                <div class="flex items-center justify-between gap-2 flex-wrap mb-1.5">
+                  <div class="flex items-center gap-1.5">
+                    <span class="font-serif-jp text-[13px] font-bold gold-text tabular-nums tracking-wide">${item.time}</span>
+                    ${tzBadge}
+                  </div>
+                  <span class="text-[10.5px] font-medium px-2 py-0.5 rounded-full bg-[var(--bg-subtle)] border border-[var(--border-subtle)] text-[var(--text-secondary)]">${item.tag}</span>
+                </div>
+                <h3 class="font-serif-jp text-[15.5px] font-bold leading-snug text-[var(--text-primary)] tracking-wide">${item.title}</h3>
+                <p class="text-[12.5px] text-[var(--text-secondary)] leading-relaxed mt-1.5">${item.desc}</p>
+                ${actionsRow}
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+
+      const transportList = plan.transport
+        .map((t) => `<li class="flex gap-2"><span class="accent-text font-bold">◆</span><span>${t}</span></li>`)
+        .join("");
+      const notesList = plan.notes
+        .map((n) => `<li class="flex gap-2"><span class="gold-text font-bold">◆</span><span>${n}</span></li>`)
+        .join("");
+
+      container.innerHTML = `
+        <div class="space-y-3.5 animate-fade-in">
+          <!-- Day Header Lacquer Card -->
+          <div class="lacquer-card rounded-[22px] p-4 space-y-2.5">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <span class="font-serif-jp text-[12px] font-bold gold-text tracking-wider">DAY ${dayObj.dayNum} ｜ ${dayObj.dateFull}</span>
+              <span class="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-[var(--bg-subtle)] border border-[var(--border-subtle)] text-[var(--text-secondary)]">
+                🏯 ${dayObj.hotel}
+              </span>
+            </div>
+            <h2 class="font-serif-jp text-[19px] font-bold tracking-wide leading-snug text-[var(--text-primary)]">${plan.title}</h2>
+            <div class="rounded-xl bg-black/25 border border-[var(--border-subtle)] px-3 py-2 text-[12px] text-[var(--text-secondary)] leading-relaxed">
+              <span class="gold-text font-semibold">主要動線：</span>${plan.route}
+            </div>
+            ${rainBannerHtml}
+          </div>
+
+          <!-- Vertical Timeline -->
+          <div class="pt-0.5">
+            ${timelineHtml}
+          </div>
+
+          <!-- Collapsible Transport & Notes Card -->
+          <div class="lacquer-card rounded-[22px] overflow-hidden">
+            <button
+              type="button"
+              onclick="toggleTips()"
+              class="touch-target w-full flex items-center justify-between p-4 text-left active:bg-white/5 transition-colors"
+            >
+              <div class="flex items-center gap-2">
+                <span class="text-base">🚃</span>
+                <span class="font-serif-jp text-[14px] font-bold text-[var(--text-primary)] tracking-wide">本日交通方式與注意事項</span>
+              </div>
+              <svg id="tipsChevron" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 gold-text transition-transform duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+              </svg>
+            </button>
+            <div id="tipsAccordionBody" class="${state.tipsOpen ? '' : 'hidden'} px-4 pb-4 pt-2 border-t border-[var(--border-subtle)] space-y-3.5 text-[12.5px] text-[var(--text-secondary)] leading-relaxed">
+              <div>
+                <div class="font-serif-jp font-bold gold-text mb-1.5">交通方式</div>
+                <ul class="space-y-1.5">${transportList}</ul>
+              </div>
+              <div>
+                <div class="font-serif-jp font-bold gold-text mb-1.5">注意事項</div>
+                <ul class="space-y-1.5">${notesList}</ul>
+              </div>
+            </div>
+          </div>
+
+          <!-- Prev / Next Day Quick Navigation & Swipe Hint -->
+          <div class="flex items-center justify-between gap-2.5 pt-1">
+            ${
+              state.day > 1
+                ? `<button type="button" onclick="setDay(${state.day - 1})" class="touch-target flex-1 lacquer-card rounded-2xl py-2.5 px-3 text-[13px] font-semibold text-[var(--text-secondary)] active:scale-95 transition-transform">← 上一天 (${ITINERARY_DATA[state.day - 1].shortLabel})</button>`
+                : `<div class="flex-1"></div>`
+            }
+            ${
+              state.day < 5
+                ? `<button type="button" onclick="setDay(${state.day + 1})" class="touch-target flex-1 accent-soft-bg gold-text rounded-2xl py-2.5 px-3 text-[13px] font-bold active:scale-95 transition-transform">下一天 (${ITINERARY_DATA[state.day + 1].shortLabel}) →</button>`
+                : `<button type="button" onclick="setTab('checklist')" class="touch-target flex-1 accent-soft-bg gold-text rounded-2xl py-2.5 px-3 text-[13px] font-bold active:scale-95 transition-transform">查看出發清單 →</button>`
+            }
+          </div>
+          <p class="text-center text-[11px] text-[var(--text-muted)] pb-2">左右滑動畫面亦可快速切換天數</p>
+        </div>
+      `;
+    }
+
+    /* ---------------------------------------------------------
+       7. BOTTOM TAB SWITCHING
+       --------------------------------------------------------- */
+    function setTab(tabName) {
+      state.tab = tabName;
+      const views = ["itinerary", "info", "checklist"];
+
+      views.forEach((v) => {
+        const el = document.getElementById(`view-${v}`);
+        const btn = document.getElementById(`tabBtn-${v}`);
+        if (v === tabName) {
+          el.classList.remove("hidden");
+          btn.classList.add("gold-text");
+          btn.classList.remove("text-[var(--text-muted)]");
+        } else {
+          el.classList.add("hidden");
+          btn.classList.remove("gold-text");
+          btn.classList.add("text-[var(--text-muted)]");
+        }
+      });
+
+      window.scrollTo({ top: 0, behavior: "instant" });
+    }
+
+    /* ---------------------------------------------------------
+       8. INTERACTIVE CHECKLIST LOGIC (localStorage)
+       --------------------------------------------------------- */
+    function renderChecklist() {
+      const container = document.getElementById("checklistContainer");
+      const total = state.checklist.length;
+      const doneCount = state.checklist.filter((item) => item.done).length;
+      const percent = total === 0 ? 0 : Math.round((doneCount / total) * 100);
+      const remaining = total - doneCount;
+
+      document.getElementById("checklistProgressText").textContent = `${doneCount} / ${total} (${percent}%)`;
+      document.getElementById("checklistProgressBar").style.width = `${percent}%`;
+
+      const badge = document.getElementById("checklistBadge");
+      if (remaining > 0) {
+        badge.textContent = remaining;
+        badge.classList.remove("hidden");
+      } else {
+        badge.classList.add("hidden");
+      }
+
+      if (total === 0) {
+        container.innerHTML = `<div class="p-6 text-center text-[13px] text-[var(--text-muted)]">目前沒有項目，請由上方新增待辦事項。</div>`;
+        return;
+      }
+
+      container.innerHTML = state.checklist
+        .map((item) => {
+          const isCustom = item.id.startsWith("custom_");
+          return `
+            <div class="flex items-center justify-between gap-2 px-4 py-3.5">
+              <div class="flex-1 flex items-start gap-3">
+                <input
+                  id="chk_${item.id}"
+                  type="checkbox"
+                  class="ios-check sr-only"
+                  ${item.done ? "checked" : ""}
+                  onchange="toggleChecklistItem('${item.id}')"
+                />
+                <label for="chk_${item.id}" class="flex items-start gap-3 cursor-pointer flex-1 select-none min-h-[28px]">
+                  <span class="check-box w-5 h-5 mt-0.5 rounded-full border-2 border-[var(--border-card)] bg-black/30 flex items-center justify-center shrink-0 transition-all">
+                    <svg class="w-3 h-3 text-white ${item.done ? 'opacity-100' : 'opacity-0'}" viewBox="0 0 20 20" fill="currentColor">
+                      <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" />
+                    </svg>
+                  </span>
+                  <span class="check-text text-[13.5px] leading-snug text-[var(--text-primary)] transition-colors">${escapeHtml(item.text)}</span>
+                </label>
+              </div>
+              ${
+                isCustom
+                  ? `<button type="button" onclick="deleteChecklistItem('${item.id}')" class="text-[12px] text-[var(--text-muted)] hover:text-red-400 px-2 py-1" aria-label="刪除">✕</button>`
+                  : ""
+              }
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    function toggleChecklistItem(id) {
+      const target = state.checklist.find((i) => i.id === id);
+      if (target) {
+        target.done = !target.done;
+        saveChecklist();
+        renderChecklist();
+      }
+    }
+
+    function addChecklistItem(event) {
+      event.preventDefault();
+      const input = document.getElementById("newChecklistInput");
+      const text = input.value.trim();
+      if (!text) return;
+
+      state.checklist.unshift({
+        id: "custom_" + Date.now(),
+        text: text,
+        done: false
+      });
+      input.value = "";
+      saveChecklist();
+      renderChecklist();
+      showToast("✅ 已新增至出發清單");
+    }
+
+    function deleteChecklistItem(id) {
+      state.checklist = state.checklist.filter((i) => i.id !== id);
+      saveChecklist();
+      renderChecklist();
+    }
+
+    function confirmResetChecklist() {
+      state.checklist = JSON.parse(JSON.stringify(DEFAULT_CHECKLIST));
+      saveChecklist();
+      renderChecklist();
+      closeModal("resetChecklistModal");
+      showToast("🔄 已重設為預設 10 項清單");
+    }
+
+    /* ---------------------------------------------------------
+       9. TOUCH SWIPE GESTURE FOR SWITCHING DAYS (iPhone)
+       --------------------------------------------------------- */
+    let touchStartX = 0;
+    let touchStartY = 0;
+
+    function initSwipeNavigation() {
+      const contentEl = document.getElementById("itineraryContent");
+      contentEl.addEventListener(
+        "touchstart",
+        (e) => {
+          touchStartX = e.changedTouches[0].screenX;
+          touchStartY = e.changedTouches[0].screenY;
+        },
+        { passive: true }
+      );
+
+      contentEl.addEventListener(
+        "touchend",
+        (e) => {
+          const dx = e.changedTouches[0].screenX - touchStartX;
+          const dy = e.changedTouches[0].screenY - touchStartY;
+          if (Math.abs(dx) > 65 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+            if (dx < 0 && state.day < 5) {
+              setDay(state.day + 1);
+            } else if (dx > 0 && state.day > 1) {
+              setDay(state.day - 1);
+            }
+          }
+        },
+        { passive: true }
+      );
+    }
+
+    /* ---------------------------------------------------------
+       10. MODALS, TOAST & HTML ESCAPING
+       --------------------------------------------------------- */
+    function openModal(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.remove("hidden");
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.add("hidden");
+    }
+
+    function closeModalOnBackdrop(event, id) {
+      if (event.target.id === id) {
+        closeModal(id);
+      }
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      const toastMsg = document.getElementById("toastMsg");
+      toastMsg.textContent = msg;
+      toast.style.opacity = "1";
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.style.opacity = "0";
+      }, 1800);
+    }
+
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    /* ---------------------------------------------------------
+       11. APP INITIALIZATION
+       --------------------------------------------------------- */
+    document.addEventListener("DOMContentLoaded", () => {
+      loadState();
+      setWeather(state.weather, false);
+      setTab("itinerary");
+      renderChecklist();
+      updateCountdown();
+      setInterval(updateCountdown, 1000);
+      initSwipeNavigation();
+    });
+  </script>
+</body>
+</html>
