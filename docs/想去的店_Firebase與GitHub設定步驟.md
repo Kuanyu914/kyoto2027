@@ -55,4 +55,8 @@ Firebase → Authentication →「設定 / Settings」→「授權網域 / Autho
 
 ## 之後改網頁
 
-改完 `2027_app_v2.html` → 再到 repo 用「Upload files」覆蓋同名檔即可，Firebase 上的資料不受影響。
+整個專案都在 GitHub repo 裡，不用再手動上傳檔案。修改合併進 `main` 後，網站通常一兩分鐘內更新，Firebase 上的資料不受影響。
+
+- **請 Claude 改**：開 `claude.ai/code` → 選 `Kuanyu914/kyoto2027` → 說要改什麼，並請它改完合併到 `main`。
+- **自己改小地方**：在 GitHub 網頁打開檔案 → 按鉛筆圖示修改 → Commit changes。
+- **在電腦的資料夾改**：先 `git pull` 抓最新版，改完再 `git add -A`、`git commit`、`git push`。
