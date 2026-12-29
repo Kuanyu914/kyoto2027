@@ -559,6 +559,31 @@
       0% { transform: scale(0.5); opacity: 0.95; }
       100% { transform: scale(2.1); opacity: 0; }
     }
+
+    /* =========================================================
+       v3 TRAVEL TOOLS
+       ========================================================= */
+    .tool-chip {
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+      min-height: 52px; border-radius: 14px; font-size: 18px; line-height: 1;
+      background-color: var(--bg-card); border: 1px solid var(--border-card); color: var(--text-primary);
+    }
+    .tool-chip span { font-size: 10.5px; font-weight: 600; color: var(--text-secondary); }
+    .tool-chip:active { transform: scale(0.95); }
+    .tool-input {
+      width: 100%; display: block;
+      background-color: var(--bg-subtle); border: 1px solid var(--border-subtle); border-radius: 12px;
+      padding: 9px 12px; font-size: 14px; color: var(--text-primary); outline: none;
+    }
+    .tool-input::placeholder { color: var(--text-muted); }
+    .tool-input:focus { border-color: var(--accent); }
+    select.tool-input { -webkit-appearance: none; appearance: none; }
+    .tool-pill {
+      flex-shrink: 0; min-height: 34px; padding: 0 12px; border-radius: 999px; font-size: 12.5px; font-weight: 600;
+      background-color: var(--bg-subtle); border: 1px solid var(--border-subtle); color: var(--text-secondary);
+    }
+    .tool-pill.is-on { background-color: var(--accent-soft); border-color: var(--accent-border); color: var(--accent-text); }
+    #bottomTabNav .grid-cols-7 > button > span:nth-child(2) { font-size: 10px; letter-spacing: 0; }
   </style>
 </head>
 <body>
@@ -1196,10 +1221,221 @@
     </main>
 
     <!-- =========================================================
-         ⑦ FIXED BOTTOM iOS NAVIGATION BAR (6 TABS)
+         TAB 7 VIEW: 🧰 出國實用工具 (v3)
+         ========================================================= -->
+    <main id="view-tools" class="hidden px-3.5 pt-4 pb-content-safe space-y-4 animate-fade-in">
+      <div class="flex items-center justify-between px-0.5">
+        <div>
+          <p class="text-[11px] tracking-[0.18em] gold-text uppercase">Travel Tools</p>
+          <h2 class="font-serif-jp text-[21px] font-bold tracking-wide mt-0.5">出國實用工具</h2>
+        </div>
+        <div class="text-right leading-tight">
+          <div class="text-[10px] text-[var(--text-muted)]">日本 ・ 台灣</div>
+          <div id="toolsClock" class="font-serif-jp text-[14px] font-bold gold-text tabular-nums">--:-- ・ --:--</div>
+        </div>
+      </div>
+
+      <!-- Quick jump -->
+      <div class="grid grid-cols-5 gap-1.5">
+        <button type="button" onclick="toolJump('tool-fx')" class="tool-chip">💴<span>匯率</span></button>
+        <button type="button" onclick="toolJump('tool-phrase')" class="tool-chip">🗣️<span>會話卡</span></button>
+        <button type="button" onclick="toolJump('tool-translate')" class="tool-chip">🌐<span>翻譯</span></button>
+        <button type="button" onclick="toolJump('tool-sos')" class="tool-chip">🆘<span>緊急</span></button>
+        <button type="button" onclick="toolJump('tool-weather')" class="tool-chip">☁️<span>天氣</span></button>
+        <button type="button" onclick="toolJump('tool-pack')" class="tool-chip">🧳<span>打包</span></button>
+        <button type="button" onclick="toolJump('tool-transit')" class="tool-chip">🚃<span>交通</span></button>
+        <button type="button" onclick="toolJump('tool-medcard')" class="tool-chip">🩺<span>資料卡</span></button>
+        <button type="button" onclick="toolJump('tool-offline')" class="tool-chip">📶<span>離線</span></button>
+      </div>
+
+      <!-- ① Currency -->
+      <section id="tool-fx" class="lacquer-card rounded-[22px] p-4 space-y-3 scroll-mt-28">
+        <div class="flex items-center justify-between">
+          <h3 class="font-serif-jp text-[15px] font-bold gold-text">💴 日圓 ⇄ 台幣</h3>
+          <button type="button" onclick="fxRefresh(true)" class="min-h-[34px] text-[12px] font-semibold px-3 rounded-xl bg-[var(--bg-subtle)] border border-[var(--border-subtle)] active:scale-95 transition-transform">更新匯率</button>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <label class="block">
+            <span class="text-[11px] text-[var(--text-muted)]">日圓 ¥</span>
+            <input id="fxJpy" type="text" inputmode="decimal" autocomplete="off" placeholder="1000" oninput="fxFrom('jpy')" class="tool-input font-serif-jp text-[20px] font-bold tabular-nums" />
+          </label>
+          <label class="block">
+            <span class="text-[11px] text-[var(--text-muted)]">台幣 NT$</span>
+            <input id="fxTwd" type="text" inputmode="decimal" autocomplete="off" placeholder="" oninput="fxFrom('twd')" class="tool-input font-serif-jp text-[20px] font-bold tabular-nums" />
+          </label>
+        </div>
+        <div id="fxQuick" class="grid grid-cols-3 gap-1.5 text-[12px]"></div>
+        <p id="fxRateText" class="text-[11.5px] text-[var(--text-secondary)] leading-relaxed">還沒有匯率，連上網路後按「更新匯率」。</p>
+        <details class="text-[12px] text-[var(--text-secondary)]">
+          <summary class="cursor-pointer gold-text font-semibold">自己設定匯率（例如換匯或刷卡的匯率）</summary>
+          <div class="flex gap-2 mt-2">
+            <input id="fxManual" type="text" inputmode="decimal" placeholder="1 日圓 = ? 台幣" class="tool-input flex-1" />
+            <button type="button" onclick="fxSetManual()" class="touch-target px-3 rounded-xl accent-bg text-white font-semibold text-[12.5px] shrink-0">套用</button>
+            <button type="button" onclick="fxClearManual()" class="touch-target px-3 rounded-xl bg-[var(--bg-subtle)] border border-[var(--border-subtle)] font-semibold text-[12.5px] shrink-0">取消</button>
+          </div>
+          <p class="mt-1.5 text-[11px] text-[var(--text-muted)]">刷卡另有海外手續費，費率看發卡銀行。</p>
+        </details>
+      </section>
+
+      <!-- ② Phrase cards -->
+      <section id="tool-phrase" class="lacquer-card rounded-[22px] p-4 space-y-3 scroll-mt-28">
+        <div>
+          <h3 class="font-serif-jp text-[15px] font-bold gold-text">🗣️ 日文會話卡</h3>
+          <p class="text-[11.5px] text-[var(--text-muted)] mt-0.5">點「放大」給店員看，點 🔊 用 iPhone 內建日文語音唸出來（沒聲音時先關掉靜音）</p>
+        </div>
+        <div id="phraseCats" class="flex gap-1.5 overflow-x-auto no-scrollbar -mx-1 px-1 pb-0.5"></div>
+        <div id="phraseList" class="space-y-2"></div>
+      </section>
+
+      <!-- ③ Translate -->
+      <section id="tool-translate" class="lacquer-card rounded-[22px] p-4 space-y-3 scroll-mt-28">
+        <h3 class="font-serif-jp text-[15px] font-bold gold-text">🌐 翻譯</h3>
+        <textarea id="translateInput" rows="2" maxlength="500" placeholder="打中文，例如：請問這個有沒有含蛋？" class="tool-input resize-none"></textarea>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" onclick="openGoogleTranslate('zh-TW','ja')" class="touch-target rounded-xl accent-bg text-white font-semibold text-[12.5px] active:scale-95 transition-transform">中 → 日（Google 翻譯）</button>
+          <button type="button" onclick="openGoogleTranslate('ja','zh-TW')" class="touch-target rounded-xl bg-[var(--bg-subtle)] border border-[var(--border-subtle)] font-semibold text-[12.5px] active:scale-95 transition-transform">日 → 中（Google 翻譯）</button>
+        </div>
+        <ul class="text-[12px] text-[var(--text-secondary)] leading-relaxed space-y-1.5 list-disc pl-4">
+          <li>上面兩顆按鈕要連網。網頁本身做不到離線翻譯任意句子，離線請用下面的 App。</li>
+          <li><b class="gold-text">沒網路時</b>：iPhone 內建「翻譯」App 和 Google 翻譯 App 都能先下載日文語言包，下載後離線也能翻（功能比連網時少）。出發前在 Wi-Fi 下先下載好。</li>
+          <li><b class="gold-text">對著說話翻</b>：Google 翻譯的「對話」、iPhone「翻譯」的「對話」都能兩邊輪流講。</li>
+          <li><a class="accent-text underline underline-offset-4" href="https://apps.apple.com/tw/app/voicetra/id581137577" target="_blank" rel="noopener noreferrer">VoiceTra ↗</a>：日本 NICT 出的免費語音翻譯，要連網。</li>
+          <li>看菜單、看標示：Google 翻譯 App 的「相機」對著拍就有中文。</li>
+        </ul>
+      </section>
+
+      <!-- ④ Emergency -->
+      <section id="tool-sos" class="lacquer-card rounded-[22px] p-4 space-y-3 scroll-mt-28">
+        <h3 class="font-serif-jp text-[15px] font-bold gold-text">🆘 緊急聯絡</h3>
+        <div class="grid grid-cols-2 gap-2">
+          <a href="tel:110" class="touch-target flex flex-col items-center justify-center py-3 rounded-2xl bg-[#1F4E8C] text-white active:scale-95 transition-transform">
+            <span class="font-serif-jp text-[26px] font-black leading-none">110</span>
+            <span class="text-[12px] font-semibold mt-1">警察（失竊・事故）</span>
+          </a>
+          <a href="tel:119" class="touch-target flex flex-col items-center justify-center py-3 rounded-2xl bg-[#C83E32] text-white active:scale-95 transition-transform">
+            <span class="font-serif-jp text-[26px] font-black leading-none">119</span>
+            <span class="text-[12px] font-semibold mt-1">救護車・火災</span>
+          </a>
+        </div>
+        <div class="space-y-2 text-[12.5px]">
+          <div class="rounded-2xl bg-[var(--bg-subtle)] border border-[var(--border-subtle)] p-3">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-semibold">Japan Visitor Hotline（日本觀光局）</span>
+              <a href="tel:+815038162787" class="shrink-0 px-2.5 py-1.5 rounded-lg accent-soft-bg accent-text font-bold tabular-nums">050-3816-2787</a>
+            </div>
+            <p class="text-[11.5px] text-[var(--text-secondary)] mt-1">24 小時、有中文。生病、受傷、遇到災害不知道怎麼辦時先打這支。</p>
+          </div>
+          <div class="rounded-2xl bg-[var(--bg-subtle)] border border-[var(--border-subtle)] p-3">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-semibold">京都府救急安心中心</span>
+              <a href="tel:0570007119" class="shrink-0 px-2.5 py-1.5 rounded-lg accent-soft-bg accent-text font-bold tabular-nums">0570-00-7119</a>
+            </div>
+            <p class="text-[11.5px] text-[var(--text-secondary)] mt-1">24 小時。不確定要不要叫救護車時可以問，日文為主。日本手機可以直接撥 #7119；0570 開頭的號碼用台灣門號漫遊常常撥不通，撥不通就改打上面的觀光局專線。</p>
+          </div>
+          <div class="rounded-2xl bg-[var(--bg-subtle)] border border-[var(--border-subtle)] p-3 space-y-1.5">
+            <div class="font-semibold">台北駐大阪經濟文化辦事處（京都在轄區內）</div>
+            <div class="flex flex-wrap gap-1.5">
+              <a href="tel:+81662278623" class="px-2.5 py-1.5 rounded-lg bg-[var(--bg-card)] border border-[var(--border-subtle)] font-semibold tabular-nums">上班 +81-6-6227-8623</a>
+              <a href="tel:+819087944568" class="px-2.5 py-1.5 rounded-lg accent-soft-bg accent-text font-bold tabular-nums">急難 +81-90-8794-4568</a>
+            </div>
+            <p class="text-[11.5px] text-[var(--text-secondary)]">急難專線只用在護照遺失、重大意外這類緊急狀況。地址：大阪市北區中之島 2-3-18，17 樓與 19 樓。</p>
+          </div>
+          <div class="rounded-2xl bg-[var(--bg-subtle)] border border-[var(--border-subtle)] p-3 space-y-1.5">
+            <div class="font-semibold">外交部旅外國人急難救助專線</div>
+            <div class="flex flex-wrap gap-1.5">
+              <a href="tel:+886800085095" class="px-2.5 py-1.5 rounded-lg accent-soft-bg accent-text font-bold tabular-nums">台灣門號 +886-800-085-095</a>
+              <a href="tel:00101080008850885" class="px-2.5 py-1.5 rounded-lg bg-[var(--bg-card)] border border-[var(--border-subtle)] font-semibold tabular-nums">001-010-800-0885-0885</a>
+              <a href="tel:006101080008850885" class="px-2.5 py-1.5 rounded-lg bg-[var(--bg-card)] border border-[var(--border-subtle)] font-semibold tabular-nums">0061-010-800-0885-0885</a>
+            </div>
+            <p class="text-[11.5px] text-[var(--text-secondary)]">用台灣門號漫遊撥第一個，要付國際電話費。後兩個是外交部給日本當地手機和市話的免費號碼（KDDI、SoftBank），公用電話撥不通。</p>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <a href="https://www.google.com/maps/search/?api=1&query=%E7%97%85%E9%99%A2" target="_blank" rel="noopener noreferrer" class="touch-target flex items-center justify-center gap-1.5 rounded-xl bg-[var(--bg-card)] border border-[var(--border-subtle)] font-semibold text-[12.5px]">🏥 附近醫院</a>
+            <a href="https://www.google.com/maps/search/?api=1&query=%E8%96%AC%E5%B1%80" target="_blank" rel="noopener noreferrer" class="touch-target flex items-center justify-center gap-1.5 rounded-xl bg-[var(--bg-card)] border border-[var(--border-subtle)] font-semibold text-[12.5px]">💊 附近藥局</a>
+          </div>
+          <p class="text-[11.5px] text-amber-300/90 leading-relaxed">⚠️ 只能上網的 eSIM 通常不能打電話。家裡至少留一支台灣門號開漫遊，緊急時才撥得出去。</p>
+        </div>
+      </section>
+
+      <!-- ⑤ Medical info card -->
+      <section id="tool-medcard" class="lacquer-card rounded-[22px] p-4 space-y-3 scroll-mt-28">
+        <div>
+          <h3 class="font-serif-jp text-[15px] font-bold gold-text">🩺 緊急資料卡（走散或看醫生時給人看）</h3>
+          <p class="text-[11.5px] text-[var(--text-muted)] mt-0.5">例如常用藥和過敏，每位家人可以各填一張。只存在這支手機，不會上傳</p>
+        </div>
+        <div id="medCardPeople" class="flex gap-1.5 overflow-x-auto no-scrollbar"></div>
+        <div class="grid grid-cols-1 gap-2">
+          <input id="medName" type="text" maxlength="40" placeholder="姓名（可寫拼音）" class="tool-input" oninput="medSave()" />
+          <input id="medAge" type="text" maxlength="20" placeholder="年齡、血型" class="tool-input" oninput="medSave()" />
+          <input id="medDrugs" type="text" maxlength="120" placeholder="常用藥（藥名可抄藥袋上的英文）" class="tool-input" oninput="medSave()" />
+          <input id="medAllergy" type="text" maxlength="80" placeholder="過敏（藥物、食物）" class="tool-input" oninput="medSave()" />
+          <input id="medHistory" type="text" maxlength="120" placeholder="病史（例：高血壓、糖尿病）" class="tool-input" oninput="medSave()" />
+          <input id="medContact" type="text" maxlength="60" placeholder="同行家人的電話" class="tool-input" oninput="medSave()" />
+          <input id="medHotel" type="text" maxlength="80" placeholder="住哪間飯店（例：THE BLOSSOM KYOTO）" class="tool-input" oninput="medSave()" />
+          <input id="medInsurance" type="text" maxlength="80" placeholder="旅平險公司、保單號碼、24 小時救援電話" class="tool-input" oninput="medSave()" />
+        </div>
+        <button type="button" onclick="openMedViewer()" class="touch-target w-full rounded-xl accent-bg text-white font-semibold text-[13.5px] active:scale-95 transition-transform">放大給醫護人員看</button>
+      </section>
+
+      <!-- ⑥ Weather -->
+      <section id="tool-weather" class="lacquer-card rounded-[22px] p-4 space-y-3 scroll-mt-28">
+        <div class="flex items-center justify-between">
+          <h3 class="font-serif-jp text-[15px] font-bold gold-text">☁️ 京都天氣（7 天）</h3>
+          <button type="button" onclick="weatherRefresh(true)" class="min-h-[34px] text-[12px] font-semibold px-3 rounded-xl bg-[var(--bg-subtle)] border border-[var(--border-subtle)] active:scale-95 transition-transform">更新</button>
+        </div>
+        <div id="weatherList" class="divide-y divide-[var(--border-subtle)] text-[13px]"></div>
+        <p id="weatherNote" class="text-[11.5px] text-[var(--text-muted)] leading-relaxed"></p>
+        <a href="https://www.jma.go.jp/bosai/forecast/#area_type=offices&area_code=260000" target="_blank" rel="noopener noreferrer" class="inline-block text-[12px] accent-text underline underline-offset-4">日本氣象廳京都府預報 ↗</a>
+      </section>
+
+      <!-- ⑧ Packing list -->
+      <section id="tool-pack" class="lacquer-card rounded-[22px] p-4 space-y-3 scroll-mt-28">
+        <div class="flex items-center justify-between">
+          <h3 class="font-serif-jp text-[15px] font-bold gold-text">🧳 行李打包清單</h3>
+          <span id="packProgress" class="font-serif-jp text-[13px] font-bold gold-text tabular-nums"></span>
+        </div>
+        <div id="packList" class="space-y-3"></div>
+        <form onsubmit="packAdd(event)" class="flex gap-2">
+          <input id="packInput" type="text" maxlength="40" placeholder="自己加一項" class="tool-input flex-1" />
+          <button type="submit" class="touch-target px-4 rounded-xl accent-bg text-white font-semibold text-[13px] shrink-0">新增</button>
+        </form>
+        <button type="button" onclick="packReset()" class="text-[11.5px] text-[var(--text-muted)] underline underline-offset-4">全部取消勾選</button>
+      </section>
+
+      <!-- ⑨ Transit & practical tips -->
+      <section id="tool-transit" class="lacquer-card rounded-[22px] p-4 space-y-2.5 scroll-mt-28">
+        <h3 class="font-serif-jp text-[15px] font-bold gold-text">🚃 交通與生活小抄</h3>
+        <ul class="text-[12.5px] text-[var(--text-secondary)] leading-relaxed space-y-2">
+          <li class="flex gap-2"><span class="accent-text font-bold">◆</span><span><b class="text-[var(--text-primary)]">ICOCA 放進 iPhone</b>：在「錢包」按 ＋ →「交通卡」→ ICOCA 就能新增（JR 西日本官方說明）。加值要用 Apple Pay 裡的信用卡，台灣發的卡不一定能加值，出發前先試加 ¥1,000。<a class="accent-text underline underline-offset-4" href="https://www.jr-odekake.net/icoca/applepay/start/wallet" target="_blank" rel="noopener noreferrer">官方步驟 ↗</a></span></li>
+          <li class="flex gap-2"><span class="accent-text font-bold">◆</span><span><b class="text-[var(--text-primary)]">五個人坐計程車</b>：一般計程車最多載 4 位乘客，要分兩台，或用會話卡請飯店叫大型計程車。</span></li>
+          <li class="flex gap-2"><span class="accent-text font-bold">◆</span><span><b class="text-[var(--text-primary)]">時差</b>：日本比台灣快 1 小時，工具頁右上角兩邊時間都有。</span></li>
+          <li class="flex gap-2"><span class="accent-text font-bold">◆</span><span><b class="text-[var(--text-primary)]">插座</b>：日本 100V、插座是雙扁孔。手機充電器多半直接能用；台灣三孔插頭（有接地腳）可能插不進去，帶一個轉接頭比較保險。</span></li>
+          <li class="flex gap-2"><span class="accent-text font-bold">◆</span><span><b class="text-[var(--text-primary)]">退稅</b>：規則在「優惠券」頁最上面。</span></li>
+          <li class="flex gap-2"><span class="accent-text font-bold">◆</span><span><b class="text-[var(--text-primary)]">入境</b>：<a class="accent-text underline underline-offset-4" href="https://www.vjw.digital.go.jp/" target="_blank" rel="noopener noreferrer">Visit Japan Web ↗</a> 先填好，入境 QR 截圖存相簿。</span></li>
+        </ul>
+      </section>
+
+      <!-- ⑩ Offline status -->
+      <section id="tool-offline" class="lacquer-card rounded-[22px] p-4 space-y-2.5 scroll-mt-28">
+        <div class="flex items-center justify-between gap-2">
+          <h3 class="font-serif-jp text-[15px] font-bold gold-text">📶 沒訊號也能開</h3>
+          <span id="offlineBadge" class="text-[11.5px] font-semibold px-2.5 py-1 rounded-full bg-[var(--bg-subtle)] border border-[var(--border-subtle)]">檢查中…</span>
+        </div>
+        <ul class="text-[12px] text-[var(--text-secondary)] leading-relaxed space-y-1 list-disc pl-4">
+          <li>要從<b class="gold-text">主畫面上的圖示</b>打開（不是 Safari 分頁），有網路時打開一次，這支手機就會存一份。主畫面的 app 和 Safari 的資料是分開的，資料卡、打包清單也要在主畫面那個 app 裡填。之後沒訊號也能看行程、航班住宿、會話卡、緊急電話、清單和存了截圖的優惠券。</li>
+          <li>沒網路時：地圖只有看過的區域有底圖；匯率和天氣顯示上次更新的數字；Google Maps 導航、Google 翻譯、「想去的店」同步、要現開的優惠券都要網路。</li>
+          <li>出發前一天在家裡 Wi-Fi 下，把 app 往上滑關掉再打開一次，就會換成最新版。</li>
+        </ul>
+        <p id="offlineVersion" class="text-[11px] text-[var(--text-muted)]"></p>
+        <button type="button" onclick="offlineSaveNow()" class="touch-target w-full rounded-xl bg-[var(--bg-subtle)] border border-[var(--border-subtle)] font-semibold text-[13px] active:scale-95 transition-transform">現在存一份離線版</button>
+      </section>
+    </main>
+
+    <!-- =========================================================
+         ⑦ FIXED BOTTOM iOS NAVIGATION BAR (7 TABS)
          ========================================================= -->
     <nav id="bottomTabNav" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[460px] z-40 ios-glass border-t border-[var(--border-card)] pt-1.5 pb-safe-nav px-2.5">
-      <div class="grid grid-cols-6 gap-0.5">
+      <div class="grid grid-cols-7 gap-0.5">
         <button
           id="tabBtn-itinerary"
           type="button"
@@ -1259,6 +1495,16 @@
         >
           <span class="text-[19px] leading-none mb-1">🎟️</span>
           <span class="text-[10.5px] font-semibold tracking-wide">優惠券</span>
+        </button>
+
+        <button
+          id="tabBtn-tools"
+          type="button"
+          onclick="setTab('tools')"
+          class="touch-target flex flex-col items-center justify-center py-1 rounded-xl transition-colors text-[var(--text-muted)]"
+        >
+          <span class="text-[19px] leading-none mb-1">🧰</span>
+          <span class="text-[10.5px] font-semibold tracking-wide">工具</span>
         </button>
       </div>
     </nav>
@@ -1447,8 +1693,18 @@
       </div>
     </div>
 
+    <!-- Phrase / medical card full-screen viewer (white, large text for staff) -->
+    <div id="bigCardViewer" class="hidden fixed inset-0 z-[60] bg-white text-black flex flex-col">
+      <div class="flex items-center justify-between px-4 pt-[max(14px,env(safe-area-inset-top))] pb-2">
+        <span id="bigCardLabel" class="text-[13px] font-semibold text-black/55"></span>
+        <button type="button" onclick="closeBigCard()" class="touch-target text-[14px] font-semibold px-4 rounded-xl bg-black/10">關閉</button>
+      </div>
+      <div id="bigCardBody" class="flex-1 overflow-auto px-5 py-4 flex flex-col justify-center"></div>
+      <div id="bigCardActions" class="px-4 pb-[max(16px,env(safe-area-inset-bottom))] pt-2 grid grid-cols-1 gap-2"></div>
+    </div>
+
     <!-- Floating Toast -->
-    <div id="toast" class="pointer-events-none fixed top-[116px] left-1/2 -translate-x-1/2 z-50 opacity-0 transition-opacity duration-200">
+    <div id="toast" class="pointer-events-none fixed top-[116px] left-1/2 -translate-x-1/2 z-[70] opacity-0 transition-opacity duration-200">
       <div id="toastMsg" class="bg-[#181B25]/95 border border-[var(--border-card)] text-[var(--text-primary)] text-[12px] font-medium px-4 py-2 rounded-full shadow-2xl whitespace-nowrap backdrop-blur-md"></div>
     </div>
 
@@ -1510,7 +1766,7 @@
             rating: "4.6",
             reviews: "617 則評論",
             hours: "10:00–17:45",
-            check: "2026/11/24 Google 地圖查核：每日營業，17:45 打烊；D2 約 15:45 到稻荷，來得及",
+            check: "2026/11/24 Google 地圖查核：每日營業，17:45 打烊；D2 約 14:20 到稻荷，來得及",
             checkWarn: false,
             tags: ["和風茶屋", "抹茶", "和菓子"],
             summary: "充滿京都和風韻味的傳統茶屋，適合品嚐熱抹茶與和菓子歇腳。",
@@ -1523,7 +1779,7 @@
             rating: "4.8",
             reviews: "210 則評論",
             hours: "10:00–17:30",
-            check: "2026/11/24 Google 地圖查核：每日營業，17:30 打烊；D2 約 15:45 到稻荷，要先去",
+            check: "2026/11/24 Google 地圖查核：每日營業，17:30 打烊；D2 約 14:20 到稻荷，來得及",
             checkWarn: false,
             tags: ["京都茶點", "輕食", "清幽"],
             summary: "精緻京都茶點與輕食，環境清幽雅致不擁擠，適合慢享午後時光。",
@@ -1616,7 +1872,7 @@
             check: "2026/11/24 Google 地圖查核：週三公休：D2 2/3（三）去不了",
             checkWarn: true,
             tags: ["質感料理", "東山區"],
-            summary: "東山區高評分質感料理店，環境雅致舒適，適合逛完三年坂後好好坐下來用餐。",
+            summary: "東山區高評分質感料理店，環境雅致舒適，適合逛完清水寺後好好坐下來用餐。",
             lat: 34.9972,
             lng: 135.7798,
             mapQuery: "Masaichi+Higashiyama+Kyoto"
@@ -2038,10 +2294,10 @@
             },
             {
               id: "d1s3",
-              leg: "🚇 地下鐵烏丸線 1 站至五條站（1 號出口），大件行李可改搭計程車",
+              leg: "🚕 京都站計程車乘車處搭兩台計程車到飯店（一般計程車最多載 4 人）",
               time: "16:10–17:00",
               title: "THE BLOSSOM KYOTO Check-in 放行李",
-              desc: "搭地下鐵烏丸線一站至五條站（1 號出口步行），或帶大件行李直接搭計程車抵達辦理入住。",
+              desc: "五個人加行李分兩台計程車直接到飯店辦理入住，不用拖行李走地下鐵。",
               tag: "🏯 入住",
               lat: 34.9963,
               lng: 135.7595,
@@ -2091,12 +2347,13 @@
           ],
           transport: [
             "關西機場站 → 京都站：JR 特急 HARUKA 約 75–85 分鐘，另預留候車時間。",
-            "京都站 → 飯店：地下鐵烏丸線至五條站 1 號出口，或大型行李直接搭計程車。",
+            "京都站 → 飯店：五人加行李搭兩台計程車（京都一般計程車最多載 4 人），或預約 6–9 人座的車。",
             "飯店 → 京都站：地下鐵烏丸線五條站 → 京都站 1 站，出站直通伊勢丹與 Porta。"
           ],
           notes: [
             "敘敘苑改到 DAY 5（2/6）中午 12:00。",
-            "伏見稻荷改到 DAY 2 下午：逛完清水寺、祇園、河原町後搭京阪過去。"
+            "伏見稻荷在 DAY 2 下午：清水寺、祇園午餐後搭計程車過去，只到入口大鳥居拍照。",
+            "五個人移動：京都一般計程車最多載 4 人，要叫兩台，或預約 6–9 人座的車。"
           ]
         },
         rainy: {
@@ -2176,16 +2433,16 @@
         dateFull: "2027/02/03（三）",
         hotel: "THE BLOSSOM KYOTO",
         sunny: {
-          title: "清水寺・祇園・河原町・伏見稻荷",
-          route: "飯店 → 清水寺 → 三年坂 → 二年坂 → 八坂庚申堂／高台寺 → 八坂神社 → 祇園花見小路 → 鴨川河原町 → 京阪 → 伏見稻荷 → 京阪 → 河原町晚餐",
-          endLeg: "🚇 回飯店：四條站搭地下鐵烏丸線 1 站至五條站",
+          title: "清水寺・祇園・伏見稻荷（計程車移動）",
+          route: "飯店 → 計程車 → 清水寺 → 茶碗坂 → 二年坂 → 祇園午餐 → 八坂神社節分（可選）→ 計程車 → 伏見稻荷大鳥居 → 計程車 → 飯店休息 → 京都站晚餐",
+          endLeg: "🚇 回飯店：京都站搭地下鐵烏丸線 1 站至五條站，或搭計程車",
           items: [
             {
               id: "d2s1",
-              leg: "🚌 07:30 飯店出發：烏丸五条搭市巴士 80 系統至五條坂／清水道（班次少，先查時刻），或計程車約 10 分鐘，下車後步行上坡",
-              time: "08:00–09:20",
+              leg: "🚕 07:45 飯店出發：兩台計程車，請司機開到離清水寺最近能停的地方，再慢慢走上坡約 10–15 分鐘",
+              time: "08:10–09:40",
               title: "清水寺・清水舞台",
-              desc: "參拜世界遺產清水舞台。",
+              desc: "參拜世界遺產清水舞台。音羽之瀧要走台階，可以略過。",
               tag: "⛩️ 世界遺產",
               lat: 34.9949,
               lng: 135.7850,
@@ -2197,33 +2454,20 @@
             },
             {
               id: "d2s2",
-              leg: "🚶 沿參道步行下坡",
-              time: "09:20–10:40",
-              title: "三年坂、二年坂拍照與逛小店",
-              desc: "沿著古樸石板階梯慢步下山，拍照並逛京燒、抹茶與和風小物店。",
+              leg: "🚶 下山走坡度較緩的茶碗坂",
+              time: "09:40–11:00",
+              title: "茶碗坂 → 二年坂慢逛・咖啡店歇腳",
+              desc: "下山走茶碗坂緩坡，避開三年坂的石階，再接二年坂拍照、逛京燒與抹茶小店，途中找咖啡店坐下休息。",
               tag: "📸 古街",
               lat: 34.9977,
               lng: 135.7808,
-              address: "京都市東山區清水・三年坂／二年坂",
-              mapQuery: "Sannenzaka+Kyoto+Japan",
-              area: "kiyomizu"
-            },
-            {
-              id: "d2s3",
-              leg: "🚶 步行",
-              time: "10:40–11:20",
-              title: "八坂庚申堂、高台寺周邊（可選）",
-              desc: "色彩繽紛的祈福猿球名所，或順路漫步高台寺周邊寧靜小徑。",
-              tag: "🎨 可選",
-              lat: 34.9982,
-              lng: 135.7794,
-              address: "京都市東山區金園町 390・八坂庚申堂",
-              mapQuery: "Yasaka+Koshindo+Kyoto+Japan",
+              address: "京都市東山區清水・茶碗坂／二年坂",
+              mapQuery: "Ninenzaka+Kyoto+Japan",
               area: "kiyomizu"
             },
             {
               id: "d2s4",
-              leg: "🚶 順向下坡步行往祇園",
+              leg: "🚶 二年坂往北步行到祇園（走不動可搭計程車）",
               time: "11:30–12:40",
               title: "東山或祇園午餐",
               desc: "點「🍜 附近美食」查看清水／祇園高分餐廳（京都勝牛、音羽茶寮、炭火鰻、鶏と祇園等）。⚠️ 今天週三：和龍海鮮丼、Masaichi 公休。",
@@ -2237,10 +2481,10 @@
             {
               id: "d2s5",
               leg: "🚶 步行",
-              time: "12:50–13:30",
-              title: "八坂神社",
-              desc: "參拜朱紅西樓門與本殿，祈求良緣與旅途平安。",
-              tag: "⛩️ 神社",
+              time: "12:50–13:40",
+              title: "八坂神社節分祭（可選）",
+              desc: "八坂神社節分祭 13:00 有祇園甲部舞踊奉納，接著撒豆，這段人最多、也冷。想看的人去，其他人在附近咖啡店休息，13:40 會合。2027 年時刻以八坂神社公告為準。",
+              tag: "🎎 節分・可選",
               lat: 35.0037,
               lng: 135.7786,
               address: "京都市東山區祇園町北側 625・八坂神社",
@@ -2248,37 +2492,11 @@
               area: "gion"
             },
             {
-              id: "d2s6",
-              leg: "🚶 步行至花見小路",
-              time: "13:30–14:20",
-              title: "祇園花見小路散策",
-              desc: "感受傳統町家茶屋風情，注意私有道路及禁拍標示，勿追逐攔阻藝舞妓。",
-              tag: "🏮 散策",
-              lat: 35.0022,
-              lng: 135.7751,
-              address: "京都市東山區祇園町南側・花見小路",
-              mapQuery: "Hanamikoji+Street+Kyoto+Japan",
-              area: "gion"
-            },
-            {
-              id: "d2s7",
-              leg: "🚶 步行至四條大橋",
-              time: "14:30–15:30",
-              title: "鴨川四條大橋・河原町散策",
-              desc: "沿鴨川喝咖啡慢步（大量購物留待 DAY 4），約 15:30 到京阪祇園四條站。",
-              tag: "☕ 散策",
-              lat: 35.0038,
-              lng: 135.7717,
-              address: "京都市東山區／下京區・鴨川四條大橋與河原町",
-              mapQuery: "Shijo+Bridge+Kyoto+Japan",
-              area: "pontocho"
-            },
-            {
               id: "d2s8",
-              leg: "🚃 京阪本線 祇園四條站 → 伏見稻荷站（約 10 分鐘；京阪是私鐵，不是地下鐵，可刷 IC 卡），出站步行約 5 分鐘",
-              time: "15:45–17:30",
-              title: "伏見稻荷大社・本殿與千本鳥居",
-              desc: "參拜本殿、走千本鳥居。2 月約 17:30 天黑，走到照明良好的前段即可，不必登頂。",
+              leg: "🚕 14:00 祇園搭兩台計程車到伏見稻荷大社前（約 15–20 分鐘）",
+              time: "14:20–15:30",
+              title: "伏見稻荷大社・入口大鳥居拍照",
+              desc: "入口大鳥居就在門口，走幾步就到，拍完可以在附近休息。樓門和千本鳥居入口都要爬石階，想上去的人去 10–15 分鐘再回來會合。伏見稻荷自己的節分撒豆據京都觀光 Navi 在 11:30 和 13:00，這時間已經錯開，但當天人多，計程車可能停不到門口（以神社公告為準）。",
               tag: "⛩️ 景點",
               lat: 34.9671,
               lng: 135.7727,
@@ -2288,27 +2506,29 @@
             },
             {
               id: "d2s9",
-              leg: "🚃 京阪本線 伏見稻荷站 → 祇園四條站（約 10 分鐘）",
+              leg: "🚕 15:30 搭兩台計程車回飯店（約 15 分鐘），休息到晚餐",
               time: "18:00–20:00",
-              title: "回先斗町／河原町晚餐",
-              desc: "回到四條河原町吃晚餐，點「🍜 附近美食」看先斗町／河原町推薦店。⚠️ 今天週三，部分店家公休。",
-              tag: "🍶 晚餐",
-              lat: 35.0050,
-              lng: 135.7708,
-              address: "京都市中京區・先斗町／河原町",
-              mapQuery: "Pontocho+Kyoto+Japan",
-              area: "pontocho"
+              title: "京都站或飯店附近晚餐",
+              desc: "下午先回飯店休息，晚餐在京都站 Porta、伊勢丹餐廳樓層或飯店附近吃，不用再出門到先斗町。點「🍜 附近美食」看推薦。⚠️ 今天週三，部分店家公休。",
+              tag: "🍜 晚餐",
+              lat: 34.9866,
+              lng: 135.7587,
+              address: "京都市下京區・京都站周邊／五條飯店周邊",
+              mapQuery: "Kyoto+Station+Japan",
+              area: "kyoto_station"
             }
           ],
           transport: [
-            "飯店出發：烏丸五条站牌搭市巴士 80 系統至五條坂／清水道（班次少，出發前查京都市交通局時刻），或搭計程車約 10 分鐘。",
-            "清水寺至祇園、河原町全程順向下坡步行。",
-            "河原町 ↔ 伏見稻荷：京阪本線 祇園四條站 ↔ 伏見稻荷站，約 10 分鐘。",
-            "餐後可從四條站搭地下鐵烏丸線 1 站直返五條站。"
+            "五人移動：京都一般計程車最多載 4 人，這天每段都叫兩台，或預約 6–9 人座的車。",
+            "飯店 → 清水寺：計程車到離清水寺最近能停的地方，下車再走上坡約 10–15 分鐘。",
+            "清水寺下山走茶碗坂緩坡接二年坂，再步行到祇園。",
+            "祇園 → 伏見稻荷：計程車約 15–20 分鐘，停在神社前。",
+            "伏見稻荷 → 飯店：計程車約 15 分鐘。"
           ],
           notes: [
-            "2/3 是節分：八坂神社例年 2/2–2/3 舉辦節分祭（舞妓奉納舞踊、撒豆），人潮多但值得順看；2027 年時刻尚未公布，出發前查八坂神社官網。",
-            "伏見稻荷 2 月約 17:30 天黑，只走本殿與千本鳥居前段，不必登頂；雨天備案沒有排伏見稻荷。",
+            "2/3 是節分：八坂神社例年 2/2–2/3 舉辦節分祭（舞妓奉納舞踊、撒豆），人潮多；2027 年時刻出發前查八坂神社官網。",
+            "伏見稻荷這天只到入口大鳥居拍照，想上千本鳥居的人另外上去 10–15 分鐘；雨天備案沒有排伏見稻荷。",
+            "計程車時間是網路資料估的（2026/12 查），節分當天會更塞，多留一點時間。",
             "東山石板路冬季易濕滑，建議穿防滑好走的鞋。",
             "祇園嚴禁私道擅入與偷拍藝舞妓。"
           ]
@@ -2392,7 +2612,7 @@
         hotel: "THE BLOSSOM KYOTO",
         sunny: {
           title: "嵐山慢遊・御金神社・抹茶下午茶・大丸晚餐",
-          route: "JR 嵯峨嵐山站 → 竹林小徑 → 野宮神社 → 天龍寺 → 嵐山大街午餐 → 渡月橋慢逛 → 友禪光林 → 嵐電＋地下鐵東西線 → 御金神社 → 丸久小山園抹茶下午茶 → 大丸京都店晚餐 → 飯店",
+          route: "JR 嵯峨嵐山站 → 竹林小徑（可搭人力車）→ 野宮神社 → 天龍寺 → 湯豆腐午餐 → 渡月橋慢逛 → 嵐電嵐山站足湯 → 計程車 → 御金神社 → 丸久小山園抹茶下午茶 → 大丸京都店晚餐 → 飯店",
           items: [
             {
               id: "d3s1",
@@ -2411,7 +2631,7 @@
               leg: "🚶 嵯峨嵐山站出站步行至竹林",
               time: "09:20–10:30",
               title: "嵐山竹林小徑 → 野宮神社",
-              desc: "漫步翠綠竹林步道，並順遊以黑木鳥居與良緣御守聞名的野宮神社。",
+              desc: "漫步翠綠竹林步道，並順遊以黑木鳥居與良緣御守聞名的野宮神社。想省腳力可以搭人力車逛竹林（えびす屋官網 30 分鐘 2 人一台約 ¥10,000，五個人要 2–3 台，價格以官網為準）。",
               tag: "🎋 必訪",
               lat: 35.0169,
               lng: 135.6713,
@@ -2438,21 +2658,21 @@
             },
             {
               id: "d3s4",
-              leg: "🚶 步行至嵐山大街",
+              leg: "🚶 步行至午餐店",
               time: "12:00–13:15",
-              title: "嵐山大街午餐",
-              desc: "品嚐和牛、炸牛排或渡月橋畔手打蕎麥麵よしむら。點「🍜 附近美食」看嵐山推薦店。",
+              title: "嵐山午餐：湯豆腐 嵯峨野（有桌椅）",
+              desc: "湯豆腐 嵯峨野有桌椅座位，營業時間網路資料寫 11:00–17:30、不定休（2026/12 查），出發前先打電話確認。也可以吃和牛、炸牛排或渡月橋畔手打蕎麥麵よしむら，點「🍜 附近美食」看嵐山推薦店。",
               tag: "🍱 午餐",
               lat: 35.0150,
               lng: 135.6775,
-              address: "京都市右京區・嵐山大街（長辻通）",
-              mapQuery: "Arashiyama+Kyoto+Japan",
+              address: "京都市右京區嵯峨・湯豆腐 嵯峨野（位置以 Google Maps 為準）",
+              mapQuery: "湯豆腐+嵯峨野+京都",
               area: "arashiyama"
             },
             {
               id: "d3s5",
               leg: "🚶 步行至渡月橋",
-              time: "13:15–14:20",
+              time: "13:15–14:00",
               title: "飯後慢逛：渡月橋・桂川河岸・嵐山大街甜點伴手禮",
               desc: "不趕行程，沿桂川河岸散步拍照，回嵐山大街邊走邊挑伴手禮。下午茶留給抹茶店，這裡甜點少吃一點。屋形船這版不排，想坐要壓縮散步時間。",
               tag: "🌉 慢逛",
@@ -2465,10 +2685,10 @@
             {
               id: "d3s6",
               leg: "🚶 步行至嵐電嵐山站",
-              time: "14:20–15:10",
-              title: "友禪光林 → 嵐電到「嵐電天神川」→ 轉地下鐵東西線到「二條城前」",
-              desc: "看完和服柱「友禪光林」就在嵐電嵐山站搭車，約 11 分鐘到嵐電天神川站，出站轉地下鐵東西線「太秦天神川站」，搭約 6 分鐘（3 站）到二條城前站，2 號出口步行約 6 分鐘到御金神社。嵐電和地鐵都可刷 ICOCA／Suica（嵐電下車時刷卡）。",
-              tag: "🚋 嵐電＋地鐵",
+              time: "14:00–14:50",
+              title: "友禪光林・嵐電嵐山站足湯 → 兩台計程車直達御金神社",
+              desc: "看和服柱「友禪光林」，在嵐電嵐山站的足湯泡腳休息（網路資料約 ¥300 含毛巾，以現場為準）。約 14:20 搭兩台計程車直達御金神社，約 30 分鐘（估計），不用嵐電轉地鐵。想搭電車：嵐電到嵐電天神川站，轉地下鐵東西線到二條城前站，2 號出口步行約 6 分鐘。",
+              tag: "♨️ 足湯＋計程車",
               lat: 35.0152,
               lng: 135.6778,
               address: "京都市右京區・嵐電嵐山站／友禪光林",
@@ -2479,8 +2699,8 @@
             },
             {
               id: "d3s7",
-              leg: "🚶 二條城前站 2 號出口步行約 6 分鐘",
-              time: "15:10–15:40",
+              leg: "🚕 計程車直接開到御金神社附近",
+              time: "14:50–15:20",
               title: "御金神社（金色鳥居・祈求財運）",
               desc: "全國少見的金色鳥居，祈求金錢與財運。境內可自由參拜，但社務所（買御守、銀杏繪馬）只到 16:00，請在 16:00 前買好。",
               tag: "⛩️ 財運",
@@ -2495,9 +2715,9 @@
             {
               id: "d3s8",
               leg: "🚶 沿西洞院通往南，過御池通約 3 分鐘",
-              time: "15:45–17:00",
+              time: "15:25–17:00",
               title: "丸久小山園 西洞院店 茶房「元庵」抹茶下午茶",
-              desc: "宇治老字號茶舖的直營茶房，喝濃茶／薄茶配和菓子或自家抹茶蛋糕捲。茶房 10:30–17:00（週三公休，2/4 是週四可去），門市開到 18:00 可順買抹茶粉。最後點餐時間官網沒寫，建議 16:00 前入座（推測）。",
+              desc: "宇治老字號茶舖的直營茶房，喝濃茶／薄茶配和菓子或自家抹茶蛋糕捲。茶房 10:30–17:00（週三公休，2/4 是週四可去），門市開到 18:00 可順買抹茶粉。最後點餐時間官網沒寫，15:30 前到比較保險（推測）。",
               tag: "🍵 下午茶",
               lat: 35.0098,
               lng: 135.7547,
@@ -2538,13 +2758,14 @@
           ],
           transport: [
             "去程：地下鐵五條站 → 京都站轉 JR 嵯峨野線 → 嵯峨嵐山站。",
-            "嵐山 → 御金神社：嵐電嵐山站 → 嵐電天神川站（約 11 分鐘，均一票價）→ 地下鐵東西線 太秦天神川站 → 二條城前站（約 6 分鐘），2 號出口步行約 6 分鐘。全程刷 ICOCA／Suica 即可。",
+            "嵐山 → 御金神社：兩台計程車直達，約 30 分鐘。想搭電車：嵐電嵐山站 → 嵐電天神川站（約 11 分鐘）→ 地下鐵東西線 太秦天神川站 → 二條城前站（約 6 分鐘），2 號出口步行約 6 分鐘。",
             "御金神社 → 丸久小山園：同一條西洞院通往南約 3 分鐘。",
             "丸久小山園 → 大丸：步行約 6 分鐘到地下鐵烏丸御池站，烏丸線 1 站到四條站，地下道直通大丸；不想搭車也可沿烏丸通步行約 15 分鐘。",
             "大丸 → 飯店：四條站搭烏丸線 1 站到五條站。"
           ],
           notes: [
             "本次不搭嵯峨野觀光小火車；不排屋形船，嵐山午餐後以慢逛為主。",
+            "人力車、湯豆腐、足湯都是可選；價格、營業時間和計程車時間是網路資料（2026/12 查），以現場與官網為準。",
             "御金神社社務所 10:00–16:00，御守要在 16:00 前買。",
             "丸久小山園茶房週三公休；時間是 2024 年京都府宇治茶咖啡地圖與官網資料，出發前再確認一次。",
             "如果在嵐山逛太久趕不上 16:00，可以先去抹茶店，御金神社境內晚一點仍可參拜（只是買不到御守）。",
@@ -2920,6 +3141,7 @@
           ],
           notes: [
             "敘敘苑已訂位：12:00，5 位。",
+            "2/6 是週六，也是農曆大年初一，人潮多：HARUKA 建議先訂指定席。",
             "OMO5 於 2027/1/15–5/15 館內整修，部分服務可能暫停：出發前請確認行李寄送服務 2/6 照常、京都站領取櫃台位置。",
             "退房改 11:00 後時間不夠，取消 AEON MALL KYOTO；返程一切以準時搭上 HARUKA 為最優先。",
             "液體／乳霜入托運，行動電源隨身攜帶上機。"
@@ -4127,7 +4349,7 @@
        --------------------------------------------------------- */
     function setTab(tabName, scrollTop = true) {
       state.tab = tabName;
-      const mainViews = ["itinerary", "map", "info", "checklist", "wishlist", "coupons"];
+      const mainViews = ["itinerary", "map", "info", "checklist", "wishlist", "coupons", "tools"];
 
       // Day selector + sunny/rainy toggle only matter for itinerary and map
       const dwRow = document.getElementById("dayWeatherRow");
@@ -4139,7 +4361,7 @@
         if (el) el.classList.toggle("hidden", v !== tabName);
       });
 
-      const allTabBtns = ["itinerary", "map", "info", "checklist", "wishlist", "coupons"];
+      const allTabBtns = ["itinerary", "map", "info", "checklist", "wishlist", "coupons", "tools"];
       allTabBtns.forEach((b) => {
         const btn = document.getElementById(`tabBtn-${b}`);
         if (!btn) return;
@@ -4873,6 +5095,512 @@
 
     function escapeJs(str) {
       return String(str).replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+    }
+
+    /* ---------------------------------------------------------
+       16. v3 TRAVEL TOOLS
+       --------------------------------------------------------- */
+    const TOOL_KEYS = {
+      FX: "kyoto2027_tool_fx",
+      WEATHER: "kyoto2027_tool_weather",
+      PACK: "kyoto2027_tool_packing",
+      MED: "kyoto2027_tool_medcard"
+    };
+
+    function toolLoad(key, fallback) {
+      try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; } catch (e) { return fallback; }
+    }
+    function toolSave(key, value) {
+      try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) {}
+    }
+    function toolJump(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const header = document.getElementById("topWeatherBar");
+      const top = el.getBoundingClientRect().top + window.scrollY - (header ? header.offsetHeight : 0) - 10;
+      window.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
+    }
+    function parseNum(str) {
+      const n = parseFloat(String(str || "").replace(/[,，\s¥￥$NT]/g, ""));
+      return isFinite(n) ? n : NaN;
+    }
+    function fmtInt(n) { return Math.round(n).toLocaleString("en-US"); }
+    function fmtStamp(ms) {
+      const d = new Date(ms);
+      const p = (x) => String(x).padStart(2, "0");
+      return `${d.getMonth() + 1}/${d.getDate()} ${p(d.getHours())}:${p(d.getMinutes())}`;
+    }
+
+    /* ----- Clock: Japan & Taiwan ----- */
+    function updateToolsClock() {
+      const el = document.getElementById("toolsClock");
+      if (!el) return;
+      const now = new Date(getNowMs());
+      const f = (tz) => new Intl.DateTimeFormat("en-GB", { timeZone: tz, hour: "2-digit", minute: "2-digit", hour12: false }).format(now);
+      el.textContent = `${f("Asia/Tokyo")} ・ ${f("Asia/Taipei")}`;
+    }
+
+    /* ----- ① Currency (open.er-api.com, cached) ----- */
+    let fxState = toolLoad(TOOL_KEYS.FX, { rate: null, updated: null, manual: null });
+    function fxRate() { return fxState.manual || fxState.rate; }
+    function fxRender() {
+      const rate = fxRate();
+      const txt = document.getElementById("fxRateText");
+      if (txt) {
+        if (fxState.manual) {
+          txt.innerHTML = `正在用你設定的匯率：1 日圓 = <b class="gold-text">${fxState.manual}</b> 台幣`;
+        } else if (fxState.rate) {
+          const old = Date.now() - fxState.updated > 3 * 24 * 3600 * 1000;
+          txt.innerHTML = `1 日圓 ≈ <b class="gold-text">${fxState.rate.toFixed(4)}</b> 台幣・100 台幣 ≈ ¥${fmtInt(100 / fxState.rate)}<br><span class="text-[var(--text-muted)]">市場中間價，${fmtStamp(fxState.updated)} 更新${old ? "（超過 3 天，有網路時再更新）" : ""}，來源 open.er-api.com</span>`;
+        } else {
+          txt.textContent = "還沒有匯率，連上網路後按「更新匯率」。";
+        }
+      }
+      const quick = document.getElementById("fxQuick");
+      if (quick) {
+        quick.innerHTML = [500, 1000, 3000, 5000, 10000, 30000].map((y) =>
+          `<button type="button" onclick="fxPreset(${y})" class="rounded-xl bg-[var(--bg-subtle)] border border-[var(--border-subtle)] py-1.5 px-1 leading-tight active:scale-95 transition-transform">
+             <div class="font-semibold">¥${fmtInt(y)}</div>
+             <div class="text-[11px] text-[var(--text-muted)] tabular-nums">${rate ? "NT$" + fmtInt(y * rate) : "—"}</div>
+           </button>`).join("");
+      }
+      const jpy = document.getElementById("fxJpy");
+      if (jpy && jpy.value) fxFrom("jpy");
+    }
+    function fxFrom(side) {
+      const rate = fxRate();
+      const jpy = document.getElementById("fxJpy");
+      const twd = document.getElementById("fxTwd");
+      if (!rate) return;
+      if (side === "jpy") {
+        const n = parseNum(jpy.value);
+        twd.value = isNaN(n) ? "" : fmtInt(n * rate);
+      } else {
+        const n = parseNum(twd.value);
+        jpy.value = isNaN(n) ? "" : fmtInt(n / rate);
+      }
+    }
+    function fxPreset(y) {
+      document.getElementById("fxJpy").value = fmtInt(y);
+      fxFrom("jpy");
+    }
+    async function fxRefresh(manualClick) {
+      if (!manualClick && fxState.updated && Date.now() - fxState.updated < 6 * 3600 * 1000) return;
+      try {
+        const res = await fetch("https://open.er-api.com/v6/latest/JPY", { cache: "no-store" });
+        const data = await res.json();
+        const r = data && data.rates && data.rates.TWD;
+        if (!r) throw new Error("no TWD");
+        fxState.rate = r;
+        fxState.updated = Date.now();
+        toolSave(TOOL_KEYS.FX, fxState);
+        fxRender();
+        if (manualClick) showToast("匯率已更新");
+      } catch (e) {
+        if (manualClick) showToast(navigator.onLine === false ? "沒有網路，先用上次的匯率" : "暫時抓不到匯率，稍後再試");
+      }
+    }
+    function fxSetManual() {
+      const n = parseNum(document.getElementById("fxManual").value);
+      if (isNaN(n) || n <= 0 || n > 5) { showToast("請輸入像 0.21 這樣的數字"); return; }
+      fxState.manual = n;
+      toolSave(TOOL_KEYS.FX, fxState);
+      fxRender();
+      showToast("已改用你設定的匯率");
+    }
+    function fxClearManual() {
+      fxState.manual = null;
+      document.getElementById("fxManual").value = "";
+      toolSave(TOOL_KEYS.FX, fxState);
+      fxRender();
+    }
+
+    /* ----- ② Phrase cards ----- */
+    const PHRASE_CATS = [
+      { key: "elder", label: "🚶 行動・休息" },
+      { key: "food", label: "🍱 餐廳" },
+      { key: "shop", label: "🛍️ 購物" },
+      { key: "move", label: "🚕 交通・飯店" },
+      { key: "sos", label: "🆘 緊急" }
+    ];
+    const PHRASES = [
+      { cat: "elder", zh: "請問有電梯嗎？", ja: "エレベーターはありますか？" },
+      { cat: "elder", zh: "有可以坐下來休息的地方嗎？", ja: "座って休めるところはありますか？" },
+      { cat: "elder", zh: "可以借輪椅嗎？", ja: "車いすを借りることはできますか？" },
+      { cat: "elder", zh: "有樓梯比較少的路嗎？", ja: "階段の少ない道はありますか？" },
+      { cat: "elder", zh: "家人走得比較慢，不好意思。", ja: "家族が歩くのがゆっくりなので、すみません。" },
+      { cat: "elder", zh: "可以給我們靠近入口的位子嗎？", ja: "入口に近い席にしてもらえますか？" },
+      { cat: "elder", zh: "請問廁所在哪裡？", ja: "お手洗いはどこですか？" },
+      { cat: "elder", zh: "可以讓家人坐博愛座嗎？", ja: "家族を優先席に座らせてもらえますか？" },
+      { cat: "elder", zh: "請問有沒有不用走台階的入口？", ja: "段差のない入口はありますか？" },
+      { cat: "elder", zh: "請說慢一點。", ja: "ゆっくり話していただけますか？" },
+      { cat: "food", zh: "五個人，沒有預約。", ja: "5人です。予約はしていません。" },
+      { cat: "food", zh: "我們有預約。", ja: "予約しています。" },
+      { cat: "food", zh: "有中文或英文菜單嗎？", ja: "中国語か英語のメニューはありますか？" },
+      { cat: "food", zh: "請給我這個。", ja: "これをください。" },
+      { cat: "food", zh: "推薦哪一道？", ja: "おすすめは何ですか？" },
+      { cat: "food", zh: "請不要做太辣。", ja: "辛くしないでください。" },
+      { cat: "food", zh: "請給我們水。", ja: "お水をください。" },
+      { cat: "food", zh: "麻煩結帳。", ja: "お会計をお願いします。" },
+      { cat: "food", zh: "可以分開結帳嗎？", ja: "会計は別々にできますか？" },
+      { cat: "food", zh: "可以刷卡嗎？", ja: "カードで払えますか？" },
+      { cat: "shop", zh: "這個多少錢？", ja: "これはいくらですか？" },
+      { cat: "shop", zh: "有別的顏色或尺寸嗎？", ja: "ほかの色やサイズはありますか？" },
+      { cat: "shop", zh: "可以試穿嗎？", ja: "試着してもいいですか？" },
+      { cat: "shop", zh: "這個可以辦退稅嗎？", ja: "これは免税の対象になりますか？" },
+      { cat: "shop", zh: "不用袋子，謝謝。", ja: "袋はいりません。" },
+      { cat: "shop", zh: "可以幫我包成送禮用的嗎？", ja: "プレゼント用に包んでもらえますか？" },
+      { cat: "move", zh: "請載我們到京都車站。", ja: "京都駅までお願いします。" },
+      { cat: "move", zh: "請載我們到 THE BLOSSOM KYOTO 飯店。", ja: "「ザ ブラッサム 京都」（THE BLOSSOM KYOTO）までお願いします。" },
+      { cat: "move", zh: "請載我們到 OMO5 京都三條。", ja: "「OMO5京都三条」までお願いします。" },
+      { cat: "move", zh: "我們五個人，可以幫忙叫能坐五人的計程車嗎？", ja: "5人なので、ジャンボタクシー（5人乗り以上）を呼んでもらえますか？" },
+      { cat: "move", zh: "可以打開後車廂嗎？", ja: "トランクを開けてもらえますか？" },
+      { cat: "move", zh: "可以寄放行李嗎？", ja: "荷物を預かってもらえますか？" },
+      { cat: "move", zh: "請幫我們叫計程車。", ja: "タクシーを呼んでいただけますか？" },
+      { cat: "sos", zh: "請幫幫我！", ja: "助けてください！" },
+      { cat: "sos", zh: "請叫救護車。", ja: "救急車を呼んでください。" },
+      { cat: "sos", zh: "我的家人身體不舒服。", ja: "家族の具合が悪いです。" },
+      { cat: "sos", zh: "請帶我們去醫院。", ja: "病院に連れて行ってください。" },
+      { cat: "sos", zh: "附近有藥局嗎？", ja: "近くに薬局はありますか？" },
+      { cat: "sos", zh: "我和家人走散了。", ja: "家族とはぐれてしまいました。" },
+      { cat: "sos", zh: "我的錢包掉了。", ja: "財布をなくしました。" },
+      { cat: "sos", zh: "我不會說日文。", ja: "日本語が話せません。" },
+      { cat: "sos", zh: "有會說中文或英文的人嗎？", ja: "中国語か英語を話せる人はいますか？" }
+    ];
+    let phraseCat = "elder";
+    function renderPhrases() {
+      const cats = document.getElementById("phraseCats");
+      const list = document.getElementById("phraseList");
+      if (!cats || !list) return;
+      cats.innerHTML = PHRASE_CATS.map((c) =>
+        `<button type="button" onclick="setPhraseCat('${c.key}')" class="tool-pill ${c.key === phraseCat ? "is-on" : ""}">${c.label}</button>`).join("");
+      list.innerHTML = PHRASES.map((p, i) => ({ p, i })).filter((x) => x.p.cat === phraseCat).map(({ p, i }) =>
+        `<div class="rounded-2xl bg-[var(--bg-subtle)] border border-[var(--border-subtle)] p-3 flex items-center gap-2.5">
+           <div class="flex-1 min-w-0">
+             <div class="text-[13.5px] font-semibold leading-snug">${escapeHtml(p.zh)}</div>
+             <div class="text-[12.5px] text-[var(--text-secondary)] mt-0.5 leading-snug" lang="ja">${escapeHtml(p.ja)}</div>
+           </div>
+           <button type="button" onclick="speakJa(PHRASES[${i}].ja)" aria-label="唸出日文" class="w-10 h-10 shrink-0 rounded-xl bg-[var(--bg-card)] border border-[var(--border-subtle)] text-[16px] active:scale-95 transition-transform">🔊</button>
+           <button type="button" onclick="openPhraseViewer(${i})" class="h-10 px-3 shrink-0 rounded-xl accent-bg text-white text-[12.5px] font-semibold active:scale-95 transition-transform">放大</button>
+         </div>`).join("");
+    }
+    function setPhraseCat(key) { phraseCat = key; renderPhrases(); }
+
+    let jaVoice = null;
+    function pickJaVoice() {
+      if (!("speechSynthesis" in window)) return;
+      const voices = window.speechSynthesis.getVoices() || [];
+      jaVoice = voices.find((v) => /^ja/i.test(v.lang)) || null;
+    }
+    function speakJa(text) {
+      if (!("speechSynthesis" in window)) { showToast("這個瀏覽器不支援語音"); return; }
+      try {
+        window.speechSynthesis.cancel();
+        if (!jaVoice) pickJaVoice();
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = "ja-JP";
+        if (jaVoice) u.voice = jaVoice;
+        u.rate = 0.9;
+        window.speechSynthesis.speak(u);
+      } catch (e) {
+        showToast("唸不出來，請直接給對方看");
+      }
+    }
+
+    /* ----- Big white card viewer (phrases & medical card) ----- */
+    function openBigCard(label, bodyHtml, actionsHtml) {
+      document.getElementById("bigCardLabel").textContent = label;
+      document.getElementById("bigCardBody").innerHTML = bodyHtml;
+      document.getElementById("bigCardActions").innerHTML = actionsHtml || "";
+      document.getElementById("bigCardViewer").classList.remove("hidden");
+    }
+    function closeBigCard() {
+      document.getElementById("bigCardViewer").classList.add("hidden");
+      try { window.speechSynthesis && window.speechSynthesis.cancel(); } catch (e) {}
+    }
+    function openPhraseViewer(i) {
+      const p = PHRASES[i];
+      if (!p) return;
+      openBigCard("給對方看",
+        `<p lang="ja" class="font-bold leading-snug text-[34px] break-words">${escapeHtml(p.ja)}</p>
+         <p class="mt-5 text-[17px] text-black/55 leading-snug">${escapeHtml(p.zh)}</p>`,
+        `<button type="button" onclick="speakJa(PHRASES[${i}].ja)" class="touch-target rounded-2xl bg-black text-white font-semibold text-[15px]">🔊 唸出日文</button>`);
+    }
+
+    /* ----- Google Translate hand-off ----- */
+    function openGoogleTranslate(sl, tl) {
+      const text = (document.getElementById("translateInput").value || "").trim();
+      if (!text) { showToast("先打要翻的字"); return; }
+      if (navigator.onLine === false) { showToast("沒有網路，請改用離線的翻譯 App"); return; }
+      const url = `https://translate.google.com/?sl=${sl}&tl=${tl}&op=translate&text=${encodeURIComponent(text)}`;
+      window.open(url, "_blank", "noopener");
+    }
+
+    /* ----- ③ Medical info card (local only, multiple people) ----- */
+    const MED_FIELDS = [
+      { id: "medName", key: "name", ja: "お名前", zh: "姓名" },
+      { id: "medAge", key: "age", ja: "年齢・血液型", zh: "年齡・血型" },
+      { id: "medDrugs", key: "drugs", ja: "服用中の薬", zh: "常用藥" },
+      { id: "medAllergy", key: "allergy", ja: "アレルギー", zh: "過敏" },
+      { id: "medHistory", key: "history", ja: "持病", zh: "病史" },
+      { id: "medContact", key: "contact", ja: "家族の連絡先", zh: "家人電話" },
+      { id: "medHotel", key: "hotel", ja: "宿泊ホテル", zh: "住宿飯店" },
+      { id: "medInsurance", key: "insurance", ja: "海外旅行保険", zh: "旅平險" }
+    ];
+    let medState = toolLoad(TOOL_KEYS.MED, { cur: 0, people: [{}, {}] });
+    if (!Array.isArray(medState.people) || medState.people.length === 0) medState = { cur: 0, people: [{}, {}] };
+    function renderMedCard() {
+      const tabs = document.getElementById("medCardPeople");
+      if (!tabs) return;
+      if (medState.cur >= medState.people.length) medState.cur = 0;
+      tabs.innerHTML = medState.people.map((p, i) =>
+        `<button type="button" onclick="medSwitch(${i})" class="tool-pill ${i === medState.cur ? "is-on" : ""}">${escapeHtml(p.name || "第 " + (i + 1) + " 位")}</button>`).join("")
+        + (medState.people.length < 5 ? `<button type="button" onclick="medAddPerson()" class="tool-pill">＋ 再加一位</button>` : "");
+      const cur = medState.people[medState.cur] || {};
+      MED_FIELDS.forEach((f) => { const el = document.getElementById(f.id); if (el) el.value = cur[f.key] || ""; });
+    }
+    function medSave() {
+      const cur = medState.people[medState.cur] || (medState.people[medState.cur] = {});
+      MED_FIELDS.forEach((f) => { const el = document.getElementById(f.id); if (el) cur[f.key] = el.value.trim(); });
+      toolSave(TOOL_KEYS.MED, medState);
+      const tabs = document.getElementById("medCardPeople");
+      const btn = tabs && tabs.children[medState.cur];
+      if (btn) btn.textContent = cur.name || "第 " + (medState.cur + 1) + " 位";
+    }
+    function medSwitch(i) { medState.cur = i; toolSave(TOOL_KEYS.MED, medState); renderMedCard(); }
+    function medAddPerson() {
+      if (medState.people.length >= 5) return;
+      medState.people.push({});
+      medState.cur = medState.people.length - 1;
+      toolSave(TOOL_KEYS.MED, medState);
+      renderMedCard();
+    }
+    function openMedViewer() {
+      medSave();
+      const cur = medState.people[medState.cur] || {};
+      const rows = MED_FIELDS.filter((f) => cur[f.key]).map((f) =>
+        `<div class="py-3 border-b border-black/10">
+           <div class="text-[13px] text-black/50">${f.ja}（${f.zh}）</div>
+           <div class="text-[22px] font-bold leading-snug break-words">${escapeHtml(cur[f.key])}</div>
+         </div>`).join("");
+      if (!rows) { showToast("先填至少一欄"); return; }
+      openBigCard("医療関係者・係員の方へ",
+        `<p lang="ja" class="text-[18px] font-bold mb-2">台湾からの旅行者です。日本語が話せません。</p>${rows}`,
+        "");
+    }
+
+    /* ----- ④ Weather (Open-Meteo, cached) ----- */
+    const WMO = (c) => {
+      if (c === 0) return ["☀️", "晴"];
+      if (c <= 2) return ["🌤️", "晴時多雲"];
+      if (c === 3) return ["☁️", "陰"];
+      if (c === 45 || c === 48) return ["🌫️", "霧"];
+      if (c >= 51 && c <= 57) return ["🌦️", "毛毛雨"];
+      if (c >= 61 && c <= 67) return ["🌧️", "雨"];
+      if (c >= 71 && c <= 77) return ["🌨️", "雪"];
+      if (c >= 80 && c <= 82) return ["🌧️", "陣雨"];
+      if (c >= 85 && c <= 86) return ["🌨️", "陣雪"];
+      if (c >= 95) return ["⛈️", "雷雨"];
+      return ["🌡️", ""];
+    };
+    let weatherCache = toolLoad(TOOL_KEYS.WEATHER, null);
+    function renderWeather() {
+      const list = document.getElementById("weatherList");
+      const note = document.getElementById("weatherNote");
+      if (!list) return;
+      const d = weatherCache && weatherCache.daily;
+      if (!d || !d.time) {
+        list.innerHTML = `<p class="py-2 text-[12.5px] text-[var(--text-muted)]">還沒有天氣資料，連上網路後按「更新」。</p>`;
+        if (note) note.textContent = "";
+        return;
+      }
+      const wk = ["日", "一", "二", "三", "四", "五", "六"];
+      const tripDays = ["2027-02-02", "2027-02-03", "2027-02-04", "2027-02-05", "2027-02-06"];
+      list.innerHTML = d.time.map((t, i) => {
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(String(t))) return "";
+        const [ico, label] = WMO(Number(d.weather_code[i]));
+        const dt = new Date(t + "T12:00:00+09:00");
+        const isTrip = tripDays.includes(t);
+        const rainRaw = d.precipitation_probability_max ? Number(d.precipitation_probability_max[i]) : NaN;
+        const rain = isFinite(rainRaw) ? Math.round(rainRaw) : null;
+        return `<div class="flex items-center gap-2.5 py-2 ${isTrip ? "gold-text font-semibold" : ""}">
+            <span class="w-[72px] tabular-nums">${dt.getUTCMonth() + 1}/${t.slice(8)}（${wk[new Date(t + "T00:00:00Z").getUTCDay()]}）</span>
+            <span class="text-[18px]">${ico}</span>
+            <span class="flex-1 text-[12.5px] text-[var(--text-secondary)]">${label}${isTrip ? " ・ 旅行日" : ""}</span>
+            <span class="tabular-nums text-[12.5px]">${rain == null ? "" : "☔" + rain + "%"}</span>
+            <span class="tabular-nums w-[70px] text-right">${Math.round(d.temperature_2m_min[i])}° / ${Math.round(d.temperature_2m_max[i])}°</span>
+          </div>`;
+      }).join("");
+      if (note) {
+        const first = d.time[0];
+        const before = first < "2027-01-27";
+        note.textContent = `${fmtStamp(weatherCache.fetchedAt)} 更新，來源 Open-Meteo。` +
+          (before ? "旅行日（2/2–2/6）大約出發前一週才會出現在預報裡。" : "");
+      }
+    }
+    async function weatherRefresh(manualClick) {
+      if (!manualClick && weatherCache && Date.now() - weatherCache.fetchedAt < 3 * 3600 * 1000) return;
+      try {
+        const url = "https://api.open-meteo.com/v1/forecast?latitude=35.0116&longitude=135.7681" +
+          "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FTokyo&forecast_days=7";
+        const res = await fetch(url, { cache: "no-store" });
+        const data = await res.json();
+        if (!data || !data.daily) throw new Error("bad");
+        weatherCache = { daily: data.daily, fetchedAt: Date.now() };
+        toolSave(TOOL_KEYS.WEATHER, weatherCache);
+        renderWeather();
+        if (manualClick) showToast("天氣已更新");
+      } catch (e) {
+        if (manualClick) showToast(navigator.onLine === false ? "沒有網路，先看上次的預報" : "暫時抓不到天氣，稍後再試");
+      }
+    }
+
+    /* ----- ⑥ Packing list ----- */
+    const DEFAULT_PACKING = [
+      { g: "證件與錢", items: ["護照（效期確認）", "日圓現金和零錢包", "兩張以上信用卡", "ICOCA／交通卡（或 iPhone 錢包）", "網卡或 eSIM（至少一支能打電話）", "旅遊保險資料"] },
+      { g: "藥品與行動", items: ["常用藥（多帶幾天份，放隨身行李）", "藥袋或處方（看得到藥名）", "健保卡", "老花眼鏡", "好走、防滑的鞋", "可以摺的小椅凳或手杖（需要的話）"] },
+      { g: "保暖與衣物", items: ["保暖外套", "發熱衣", "圍巾、手套、帽子", "暖暖包", "摺疊傘"] },
+      { g: "電器", items: ["手機充電器和線", "行動電源（只能放隨身，不能托運）"] },
+      { g: "其他", items: ["購物袋（日本塑膠袋要收錢）", "手帕或小毛巾（很多廁所沒有擦手紙）", "口罩", "Google 翻譯／iPhone 翻譯下載日文離線包"] }
+    ];
+    function packDefault() {
+      let n = 0;
+      return DEFAULT_PACKING.map((grp) => ({ g: grp.g, items: grp.items.map((t) => ({ id: "p" + (++n), text: t, done: false })) }));
+    }
+    let packState = toolLoad(TOOL_KEYS.PACK, null);
+    if (!Array.isArray(packState)) packState = packDefault();
+    function renderPacking() {
+      const box = document.getElementById("packList");
+      if (!box) return;
+      let total = 0, done = 0;
+      box.innerHTML = packState.map((grp, gi) => {
+        if (!grp.items.length) return "";
+        return `<div>
+          <div class="text-[11.5px] font-semibold gold-text mb-1">${escapeHtml(grp.g)}</div>
+          <div class="rounded-2xl bg-[var(--bg-subtle)] border border-[var(--border-subtle)] divide-y divide-[var(--border-subtle)]">
+            ${grp.items.map((it) => { total++; if (it.done) done++;
+              return `<div class="flex items-center gap-2.5 px-3 py-2">
+                <button type="button" onclick="packToggle(${gi}, '${it.id}')" class="flex-1 flex items-center gap-2.5 text-left min-h-[34px]">
+                  <span class="w-5 h-5 shrink-0 rounded-md border ${it.done ? "accent-bg border-transparent text-white" : "border-[var(--border-card)]"} flex items-center justify-center text-[12px]">${it.done ? "✓" : ""}</span>
+                  <span class="text-[13px] ${it.done ? "line-through text-[var(--text-muted)]" : ""}">${escapeHtml(it.text)}</span>
+                </button>
+                ${it.custom ? `<button type="button" onclick="packDelete(${gi}, '${it.id}')" aria-label="刪除" class="w-8 h-8 text-[var(--text-muted)]">✕</button>` : ""}
+              </div>`; }).join("")}
+          </div></div>`;
+      }).join("");
+      const prog = document.getElementById("packProgress");
+      if (prog) prog.textContent = `${done} / ${total}`;
+    }
+    function packToggle(gi, id) {
+      const it = packState[gi] && packState[gi].items.find((x) => x.id === id);
+      if (!it) return;
+      it.done = !it.done;
+      toolSave(TOOL_KEYS.PACK, packState);
+      renderPacking();
+    }
+    function packAdd(event) {
+      event.preventDefault();
+      const input = document.getElementById("packInput");
+      const text = input.value.trim();
+      if (!text) return;
+      let grp = packState.find((g) => g.g === "自己加的");
+      if (!grp) { grp = { g: "自己加的", items: [] }; packState.push(grp); }
+      grp.items.push({ id: "u" + Date.now(), text, done: false, custom: true });
+      input.value = "";
+      toolSave(TOOL_KEYS.PACK, packState);
+      renderPacking();
+    }
+    function packDelete(gi, id) {
+      packState[gi].items = packState[gi].items.filter((x) => x.id !== id);
+      toolSave(TOOL_KEYS.PACK, packState);
+      renderPacking();
+    }
+    function packReset() {
+      if (!confirm("把打包清單全部取消勾選？自己加的項目會留著。")) return;
+      packState.forEach((g) => g.items.forEach((it) => { it.done = false; }));
+      toolSave(TOOL_KEYS.PACK, packState);
+      renderPacking();
+    }
+
+    /* ----- ⑦ Offline (service worker) ----- */
+    function offlineResourceList() {
+      const urls = new Set([location.href.split("#")[0].split("?")[0]]);
+      try {
+        performance.getEntriesByType("resource").forEach((e) => {
+          const u = e.name;
+          if (!/^https:/.test(u)) return;
+          if (/open\.er-api\.com|api\.open-meteo\.com|firestore\.googleapis|identitytoolkit|securetoken|googleapis\.com\/(identity|v1)/.test(u)) return;
+          urls.add(u);
+        });
+      } catch (e) {}
+      return Array.from(urls);
+    }
+    async function offlineSaveNow(silent) {
+      const badge = document.getElementById("offlineBadge");
+      if (!("serviceWorker" in navigator) || location.protocol !== "https:") {
+        if (badge) badge.textContent = "這個網址不支援離線";
+        if (!silent) showToast("要用 GitHub 上的網址打開才能離線");
+        return;
+      }
+      try {
+        const reg = await navigator.serviceWorker.ready;
+        const target = navigator.serviceWorker.controller || reg.active;
+        if (target) target.postMessage({ type: "precache", urls: offlineResourceList() });
+        if (!silent) showToast("正在存離線版…");
+        setTimeout(offlineCheck, 2500);
+      } catch (e) {
+        if (!silent) showToast("暫時存不了，稍後再試");
+      }
+    }
+    async function offlineCheck() {
+      const badge = document.getElementById("offlineBadge");
+      if (!badge) return;
+      try {
+        if (!("caches" in window)) throw new Error("no caches");
+        const hit = await caches.match(location.href.split("#")[0].split("?")[0], { ignoreSearch: true });
+        badge.textContent = hit ? "✓ 這支手機已存好" : "還沒存好";
+        const ver = document.getElementById("offlineVersion");
+        if (ver) {
+          const at = hit && hit.headers.get("date");
+          ver.textContent = "工具版本 v3" + (at ? "・離線版存於 " + fmtStamp(Date.parse(at)) : "");
+        }
+        badge.className = "text-[11.5px] font-semibold px-2.5 py-1 rounded-full " + (hit ? "accent-soft-bg accent-text" : "bg-[var(--bg-subtle)] border border-[var(--border-subtle)]");
+      } catch (e) {
+        badge.textContent = "這個網址不支援離線";
+      }
+    }
+    function initOffline() {
+      if (!("serviceWorker" in navigator) || location.protocol !== "https:") { offlineCheck(); return; }
+      try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) {}
+      navigator.serviceWorker.register("./sw.js").then(() => {
+        // Save this page and the libraries it loaded, once everything has loaded
+        if (document.readyState === "complete") setTimeout(() => offlineSaveNow(true), 3000);
+        else window.addEventListener("load", () => setTimeout(() => offlineSaveNow(true), 3000));
+      }).catch(() => offlineCheck());
+    }
+
+    // Tools start on their own, so a map or library problem can't stop them
+    document.addEventListener("DOMContentLoaded", () => {
+      try { initTools(); } catch (e) { console.error(e); }
+    });
+
+    function initTools() {
+      fxRender();
+      renderPhrases();
+      renderMedCard();
+      renderWeather();
+      renderPacking();
+      updateToolsClock();
+      setInterval(updateToolsClock, 30 * 1000);
+      if ("speechSynthesis" in window) {
+        pickJaVoice();
+        window.speechSynthesis.onvoiceschanged = pickJaVoice;
+      }
+      fxRefresh(false);
+      weatherRefresh(false);
+      window.addEventListener("online", () => { fxRefresh(false); weatherRefresh(false); });
+      document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeBigCard(); });
+      initOffline();
     }
 
     /* ---------------------------------------------------------
